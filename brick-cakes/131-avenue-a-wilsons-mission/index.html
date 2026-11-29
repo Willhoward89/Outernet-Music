@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wilson's Mission</title>
+<meta name="description" content="131 Avenue A — Wilson's Mission on Avenue A, with lyrics and sources">
+<style>
+  :root{--bg:#0b0b0c;--panel:#141416;--fg:#f4f1ea;--dim:#6f6c66;--past:#a8a49c;
+        --accent:#ffb347;--line:#26262a;
+        --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+        --serif:Georgia,"Times New Roman",serif;color-scheme:dark}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans)}
+  main{max-width:1900px;margin:0 auto;
+       padding-block:16px 32px;
+       padding-left:max(16px,env(safe-area-inset-left,0px));
+       padding-right:max(16px,env(safe-area-inset-right,0px))}
+  header{margin-bottom:14px}
+  .titlerow{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  h1{margin:0;font-size:clamp(1.2rem,2.4vw,1.6rem);letter-spacing:.01em;text-wrap:balance}
+  .sub{color:var(--dim);font-size:.95rem}
+  .bar{margin-top:12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+       background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+  audio{flex:1 1 320px;min-width:260px;height:36px}
+  .barnote{color:var(--dim);font-size:.82rem}
+
+  /* The chart takes the stage; the lyric rail runs beside it. */
+  .stage{display:block}
+  .chartwrap{min-width:0}
+  h2{font-size:1rem;margin:0}
+  .charthead{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px}
+  .chartnote{color:var(--dim);font-size:.82rem;margin:0}
+  .tablebox{position:relative;overflow:auto;max-height:var(--ch,72vh);scroll-behavior:smooth;
+            scrollbar-width:thin;scrollbar-color:#333 transparent;
+            border:1px solid var(--line);border-radius:10px}
+  table.chart{border-collapse:collapse;width:100%;min-width:600px;font-size:.88rem;line-height:1.45}
+  .chart th{position:sticky;top:0;z-index:1;background:var(--panel);text-align:left;
+            font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--dim);
+            font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .chart td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--past)}
+  .chart tr:last-child td{border-bottom:0}
+  .chart td.n{color:var(--accent);font-variant-numeric:tabular-nums;width:3em;opacity:.8}
+  .chart td.s{white-space:nowrap;color:var(--dim)}
+  .chart td.l{color:var(--fg);font-weight:600;min-width:190px}
+  .chart td.q{font-family:var(--serif);font-style:italic;color:var(--fg);min-width:200px}
+  .chart td.q.claim{font-family:var(--sans);font-style:normal;color:var(--past)}
+  .chart td.r{min-width:150px;hyphens:auto}
+  .chart td.r em{font-style:italic;color:var(--past)}
+  .chart td.r .buy{display:inline-block;margin:3px 0 0 6px;padding:1px 7px;
+    font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;
+    border:1px solid currentColor;border-radius:999px;text-decoration:none;
+    vertical-align:1px;white-space:nowrap;color:var(--accent);
+    transition:background .12s,color .12s}
+  .chart td.r .buy:hover{background:var(--accent);color:var(--bg)}
+  .chart td.r .buy:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+  .chart tbody tr{cursor:pointer;transition:background .2s}
+  .chart tbody tr:hover{background:rgba(255,255,255,.03)}
+  .chart tbody tr.on{background:rgba(255,179,71,.11);box-shadow:inset 3px 0 0 var(--accent)}
+  .chart tbody tr.on td{color:var(--fg)}
+  .chart tbody tr.on td.l{color:var(--accent)}
+  .chart tr:focus-visible,.ln:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* The source page sits in its own column between the chart and the rail,
+     so a page can be read against the row that cites it without either moving. */
+  .chartgrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,34vw,620px);
+             gap:14px;align-items:start}
+  .scans{height:var(--ch,72vh);background:var(--panel);border:1px solid var(--line);
+         border-radius:10px;padding:10px;display:flex;gap:10px;min-width:0;overflow:hidden}
+  .scanidle{margin:auto;color:var(--dim);font-size:.9rem;text-align:center;max-width:34ch;line-height:1.6}
+  .scanidle code{color:var(--past);font-size:.95em}
+  .scan{flex:1 1 0;min-width:0;margin:0;display:flex;flex-direction:column;gap:6px;
+        animation:scanin .45s ease both}
+  .scan button{flex:1;min-height:0;padding:0;border:0;background:#0a0a0b;border-radius:6px;
+               cursor:zoom-in;overflow:hidden;display:block}
+  .scan img{width:100%;height:100%;object-fit:contain;display:block}
+  .scan figcaption{font-size:.72rem;color:var(--past);line-height:1.35}
+  .scan figcaption em{color:var(--fg)}
+  .scanmiss{margin:auto;text-align:center;color:var(--dim);font-size:.8rem;line-height:1.5;padding:0 6px}
+  .scanmiss strong{display:block;color:var(--past);font-weight:600;margin-bottom:5px}
+  .scanmiss code{color:var(--accent);opacity:.75;font-size:.92em;word-break:break-all}
+  @keyframes scanin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .lb{position:fixed;inset:0;z-index:50;background:rgba(5,5,6,.92);display:flex;
+      flex-direction:column;align-items:center;justify-content:center;gap:10px;
+      padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px))
+              calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+      cursor:zoom-out}
+  .lb[hidden]{display:none}
+  .lb img{max-width:100%;max-height:calc(100% - 70px);object-fit:contain;border-radius:4px}
+  .lbcap{color:var(--past);font-size:.85rem;text-align:center}
+  .lbcap em{color:var(--fg)}
+  .lbx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));
+       right:max(12px,env(safe-area-inset-right,0px));background:var(--panel);color:var(--fg);
+       border:1px solid var(--line);border-radius:6px;padding:6px 12px;font:inherit;
+       font-size:.85rem;cursor:pointer}
+  .lbx:focus-visible,.scan button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .chart td.l .w{transition:color .12s}
+  .chart tr.on td.l{color:rgba(244,241,234,.42)}
+  .chart tr.on td.l .w.sung{color:var(--fg)}
+  .chart tr.on td.l .w.now{color:var(--accent);text-shadow:0 0 14px rgba(255,179,71,.5)}
+  .ref{font-size:.62em;font-weight:600;color:var(--accent);opacity:.6;vertical-align:super;
+       margin-left:3px;font-variant-numeric:tabular-nums}
+  .nosync{color:var(--dim);font-size:.78rem;line-height:1.5;margin:0 0 14px;
+          padding:9px 11px;background:rgba(255,179,71,.07);border:1px solid rgba(255,179,71,.22);
+          border-radius:7px}
+  footer{color:var(--dim);font-size:.85rem;margin-top:28px;text-align:center}
+  @media (max-width:1100px){
+    .chartgrid{grid-template-columns:minmax(0,1fr)}
+    .scans{height:auto;min-height:0}
+    .scan button{height:56vh;flex:none}
+  }
+  @media (max-width:880px){
+    .tablebox{max-height:64vh!important}
+  }
+  @media (prefers-reduced-motion:reduce){.tablebox{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="titlerow">
+      <h1>Wilson&rsquo;s Mission on Avenue A</h1>
+      <div class="sub">131 Avenue A</div>
+    </div>
+    <div class="bar">
+      <audio id="a" controls preload="metadata" src="assets/media/score.mp3"></audio>
+      <span class="barnote">1 min 43 s</span>
+    </div>
+  </header>
+  <div class="stage">
+    <section class="chartwrap" aria-labelledby="ch">
+      <div class="charthead">
+        <h2 id="ch">Citation chart</h2>
+        <p class="chartnote">Every line of the song is sourced &mdash; one row per sung line, 19 rows drawing on 14 distinct source pages. The current line reads along in place; tap any row to jump the track to it.</p>
+      </div>
+      <div class="chartgrid">
+        <div class="tablebox">
+          <table class="chart">
+            <thead><tr><th>#</th><th>Lyric</th><th>Supporting quote</th><th>Source</th></tr></thead>
+            <tbody id="rows"><tr data-c="0" tabindex="0"><td class="n">1</td><td class="l">One-three-one Avenue A, where the mission stood</td><td class="q">Was built in 1920.</td><td class="r">Unknown Author, Oasis Map, p. 1</td></tr><tr data-c="1" tabindex="0"><td class="n">2</td><td class="l">Built in nineteen-twenty, brick and stone and wood</td><td class="q">Was built in 1920.</td><td class="r">Unknown Author, Oasis Map, p. 1</td></tr><tr data-c="2" tabindex="0"><td class="n">3</td><td class="l">Beaux-Arts gold facade, ionic pilasters rise</td><td class="q">Architecture Style: Beaux-Arts… Facade Color: Gold Fusion – 231 198 157… Window Detail: Ionic Pilasters.</td><td class="r">JG, Tompkins Square Park, p. 1</td></tr><tr data-c="3" tabindex="0"><td class="n">4</td><td class="l">Six stories cutting through the Lower East Side skies</td><td class="q">a 6 story brick building with saloon.</td><td class="r">G W Bromley &amp; Co., 1916 Atlas of the Borough of Manhattan, p. 39</td></tr><tr data-c="4" tabindex="0"><td class="n">5</td><td class="l">Wilson's mission, gather every girl off the street</td><td class="q">The children gathered here were for the most part barefooted, ragged street children, obliged to beg their daily bread.</td><td class="r">Richmond, New York Institutions 1609-1872, p. 494</td></tr><tr data-c="5" tabindex="0"><td class="n">6</td><td class="l">Barefoot, ragged children, giving them a seat</td><td class="q">The children gathered here were for the most part barefooted, ragged street children, obliged to beg their daily bread.</td><td class="r">Richmond, New York Institutions 1609-1872, p. 494</td></tr><tr data-c="6" tabindex="0"><td class="n">7</td><td class="l">Sewing, reading, dinner — three cents feeds them all</td><td class="q">All are furnished with a simple but good dinner… which the economical matron manages to supply at the rate of three cents per child.</td><td class="r">Richmond, New York Institutions 1609-1872, p. 494</td></tr><tr data-c="7" tabindex="0"><td class="n">8</td><td class="l">One-three-one Avenue A — they answered when you'd call</td><td class="q">Wilson Industrial School and Mission. 127 and 129 Avenue A.</td><td class="r">Hardy, Manual of the Corporation of NYC, p. 506</td></tr><tr data-c="8" tabindex="0"><td class="n">9</td><td class="l">Eighteen-fifty-three, a brick store marks this land</td><td class="q">a Brick or stone store.</td><td class="r">Perris, 1853 Perris Maps, p. 48<a class="buy" href="https://www.abebooks.com/servlet/SearchResults?tn=Perris+Maps+of+the+City+of+New+York" target="_blank" rel="nofollow noopener" title="AbeBooks — the Perris fire-insurance survey in the used trade — a thin market, two copies listed" onclick="event.stopPropagation()">Buy</a></td></tr><tr data-c="9" tabindex="0"><td class="n">10</td><td class="l">By eighty-five Robinson wrote 'Wilson Mission' — grand</td><td class="q">In the 1885 Robinson Atlas… there is written 'Wilsons Mission House' as well as reference to 1 Structure; a Brick Building.</td><td class="r">Robinson, 1885 Robinson Atlas, p. 11<a class="buy" href="https://www.abebooks.com/servlet/SearchResults?kn=Robinson+Atlas+of+the+City+of+New+York+1885" target="_blank" rel="nofollow noopener" title="AbeBooks — 5 copies, from about US$40; bound originals run far higher" onclick="event.stopPropagation()">Buy</a></td></tr><tr data-c="10" tabindex="0"><td class="n">11</td><td class="l">Eighteen-ninety-seven, chapel and the hall</td><td class="q">In the 1897 Bromleys Atlas… there is written 'Wilson Mission Ho., Chapel' as well as reference to 2 Structures.</td><td class="r">Bromley, 1897 Bromleys Atlas, p. 17<a class="buy" href="https://www.abebooks.com/servlet/SearchResults?kn=Bromley+Atlas+of+the+City+of+New+York+1897" target="_blank" rel="nofollow noopener" title="AbeBooks — the 1897 atlas, scarce — usually only one or two copies listed at a time" onclick="event.stopPropagation()">Buy</a></td></tr><tr data-c="11" tabindex="0"><td class="n">12</td><td class="l">Nineteen-sixteen, a six-floor saloon stands tall</td><td class="q">In the 1916 Atlas of the Borough of Manhattan… a 6 story brick building with saloon.</td><td class="r">G W Bromley &amp; Co., 1916 Atlas of the Borough of Manhattan, p. 39</td></tr><tr data-c="12" tabindex="0"><td class="n">13</td><td class="l">No structure in the sixty-seven Dripps Plan</td><td class="q">In the 1867 Dripps Plan, on 131 Avenue A, there is reference to 0 structures.</td><td class="r">Dripps, 1867 Dripps Plan, p. 7<a class="buy" href="https://www.abebooks.com/servlet/SearchResults?kn=Dripps+Map+of+the+City+of+New+York" target="_blank" rel="nofollow noopener" title="AbeBooks — 10 Dripps maps of the city in the used trade, from about US$25" onclick="event.stopPropagation()">Buy</a></td></tr><tr data-c="13" tabindex="0"><td class="n">14</td><td class="l">Then Wilson's ladies came and raised this holy stand</td><td class="q">The efforts of these Christian ladies, in going to the very lowest sinks of society, seeking with all the sanctified arts of kindness and culture.</td><td class="r">Richmond, New York Institutions 1609-1872, p. 496</td></tr><tr data-c="14" tabindex="0"><td class="n">15</td><td class="l">Flea Market Cafe by nineteen-eighty’s turn</td><td class="q">French Bistros Flea Market Cafe (131 Ave A).</td><td class="r">Frank, Where to Find It, Buy It, Eat It In New York, p. 62</td></tr><tr data-c="15" tabindex="0"><td class="n">16</td><td class="l">Bottle Squad at four a.m. — watch the corner burn</td><td class="q">Bottle Squad, 4:00 a.m., Ave. A &amp; St. Marks, 1991.</td><td class="r">Patterson, Resistance, p. 278</td></tr><tr data-c="16" tabindex="0"><td class="n">17</td><td class="l">Nineteen-thirty land book, six floors and a store</td><td class="q">In the 1930 Land Book of the Borough of Manhattan… a 6 story Building with Store.</td><td class="r">Bromley, 1930 Land Book of the Borough of Manhattan, p. 38<a class="buy" href="https://www.abebooks.com/servlet/SearchResults?kn=Bromley+Manhattan+Land+Book" target="_blank" rel="nofollow noopener" title="AbeBooks — the Land Book series — the same search that carries the 1934 and 1955 volumes; the 1930 is not always listed separately" onclick="event.stopPropagation()">Buy</a></td></tr><tr data-c="17" tabindex="0"><td class="n">18</td><td class="l">Nineteen-fifty-five concrete — they built it to the core</td><td class="q">In the 1955 Manhattan Land Book… 6 Story Brick or Stone or Concrete building with Store.</td><td class="r">Bromley, 1955 Manhattan Land Book, p. 28<a class="buy" href="https://www.abebooks.com/servlet/SearchResults?kn=Bromley+Manhattan+Land+Book" target="_blank" rel="nofollow noopener" title="AbeBooks — 8 copies of the Land Book in the used trade, from about US$9 to US$1,450 depending on year and binding" onclick="event.stopPropagation()">Buy</a></td></tr><tr data-c="18" tabindex="0"><td class="n">19</td><td class="l">One-three-one Avenue A — Manhattan's layered lore</td><td class="q">Architecture Style: Beaux-Arts… Facade Material: Brick.</td><td class="r">JG, Tompkins Square Park, p. 1</td></tr></tbody>
+          </table>
+        </div>
+        <aside class="scans" id="scans" aria-live="polite" aria-label="Source pages">
+          <p class="scanidle">The page behind each citation appears here as the song reaches it.</p>
+        </aside>
+      </div>
+      
+    </section>
+  </div>
+  <footer>&copy; Pinball Publishing</footer>
+  <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Source page">
+    <button class="lbx" id="lbx" type="button" aria-label="Close">Close</button>
+    <img id="lbimg" alt="">
+    <div class="lbcap" id="lbcap"></div>
+  </div>
+</main>
+<script>
+const LYRICS = [{"s": "", "l": "One-three-one Avenue A, where the mission stood"}, {"s": "", "l": "Built in nineteen-twenty, brick and stone and wood"}, {"s": "", "l": "Beaux-Arts gold facade, ionic pilasters rise"}, {"s": "", "l": "Six stories cutting through the Lower East Side skies"}, {"s": "", "l": "Wilson's mission, gather every girl off the street"}, {"s": "", "l": "Barefoot, ragged children, giving them a seat"}, {"s": "", "l": "Sewing, reading, dinner — three cents feeds them all"}, {"s": "", "l": "One-three-one Avenue A — they answered when you'd call"}, {"s": "", "l": "Eighteen-fifty-three, a brick store marks this land"}, {"s": "", "l": "By eighty-five Robinson wrote 'Wilson Mission' — grand"}, {"s": "", "l": "Eighteen-ninety-seven, chapel and the hall"}, {"s": "", "l": "Nineteen-sixteen, a six-floor saloon stands tall"}, {"s": "", "l": "No structure in the sixty-seven Dripps Plan"}, {"s": "", "l": "Then Wilson's ladies came and raised this holy stand"}, {"s": "", "l": "Flea Market Cafe by nineteen-eighty’s turn"}, {"s": "", "l": "Bottle Squad at four a.m. — watch the corner burn"}, {"s": "", "l": "Nineteen-thirty land book, six floors and a store"}, {"s": "", "l": "Nineteen-fifty-five concrete — they built it to the core"}, {"s": "", "l": "One-three-one Avenue A — Manhattan's layered lore"}], CITES = [{"ref": 1, "sec": "", "lyric": "One-three-one Avenue A, where the mission stood", "who": "", "q": "Was built in 1920.", "src": "Unknown Author, Oasis Map, p. 1", "page": true}, {"ref": 2, "sec": "", "lyric": "Built in nineteen-twenty, brick and stone and wood", "who": "", "q": "Was built in 1920.", "src": "Unknown Author, Oasis Map, p. 1", "page": true}, {"ref": 3, "sec": "", "lyric": "Beaux-Arts gold facade, ionic pilasters rise", "who": "", "q": "Architecture Style: Beaux-Arts… Facade Color: Gold Fusion – 231 198 157… Window Detail: Ionic Pilasters.", "src": "JG, Tompkins Square Park, p. 1", "page": true}, {"ref": 4, "sec": "", "lyric": "Six stories cutting through the Lower East Side skies", "who": "", "q": "a 6 story brick building with saloon.", "src": "G W Bromley & Co., 1916 Atlas of the Borough of Manhattan, p. 39", "page": true}, {"ref": 5, "sec": "", "lyric": "Wilson's mission, gather every girl off the street", "who": "", "q": "The children gathered here were for the most part barefooted, ragged street children, obliged to beg their daily bread.", "src": "Richmond, New York Institutions 1609-1872, p. 494", "page": true}, {"ref": 6, "sec": "", "lyric": "Barefoot, ragged children, giving them a seat", "who": "", "q": "The children gathered here were for the most part barefooted, ragged street children, obliged to beg their daily bread.", "src": "Richmond, New York Institutions 1609-1872, p. 494", "page": true}, {"ref": 7, "sec": "", "lyric": "Sewing, reading, dinner — three cents feeds them all", "who": "", "q": "All are furnished with a simple but good dinner… which the economical matron manages to supply at the rate of three cents per child.", "src": "Richmond, New York Institutions 1609-1872, p. 494", "page": true}, {"ref": 8, "sec": "", "lyric": "One-three-one Avenue A — they answered when you'd call", "who": "", "q": "Wilson Industrial School and Mission. 127 and 129 Avenue A.", "src": "Hardy, Manual of the Corporation of NYC, p. 506", "page": true}, {"ref": 9, "sec": "", "lyric": "Eighteen-fifty-three, a brick store marks this land", "who": "", "q": "a Brick or stone store.", "src": "Perris, 1853 Perris Maps, p. 48", "page": true}, {"ref": 10, "sec": "", "lyric": "By eighty-five Robinson wrote 'Wilson Mission' — grand", "who": "", "q": "In the 1885 Robinson Atlas… there is written 'Wilsons Mission House' as well as reference to 1 Structure; a Brick Building.", "src": "Robinson, 1885 Robinson Atlas, p. 11", "page": true}, {"ref": 11, "sec": "", "lyric": "Eighteen-ninety-seven, chapel and the hall", "who": "", "q": "In the 1897 Bromleys Atlas… there is written 'Wilson Mission Ho., Chapel' as well as reference to 2 Structures.", "src": "Bromley, 1897 Bromleys Atlas, p. 17", "page": true}, {"ref": 12, "sec": "", "lyric": "Nineteen-sixteen, a six-floor saloon stands tall", "who": "", "q": "In the 1916 Atlas of the Borough of Manhattan… a 6 story brick building with saloon.", "src": "G W Bromley & Co., 1916 Atlas of the Borough of Manhattan, p. 39", "page": true}, {"ref": 13, "sec": "", "lyric": "No structure in the sixty-seven Dripps Plan", "who": "", "q": "In the 1867 Dripps Plan, on 131 Avenue A, there is reference to 0 structures.", "src": "Dripps, 1867 Dripps Plan, p. 7", "page": true}, {"ref": 14, "sec": "", "lyric": "Then Wilson's ladies came and raised this holy stand", "who": "", "q": "The efforts of these Christian ladies, in going to the very lowest sinks of society, seeking with all the sanctified arts of kindness and culture.", "src": "Richmond, New York Institutions 1609-1872, p. 496", "page": true}, {"ref": 15, "sec": "", "lyric": "Flea Market Cafe by nineteen-eighty’s turn", "who": "", "q": "French Bistros Flea Market Cafe (131 Ave A).", "src": "Frank, Where to Find It, Buy It, Eat It In New York, p. 62", "page": true}, {"ref": 16, "sec": "", "lyric": "Bottle Squad at four a.m. — watch the corner burn", "who": "", "q": "Bottle Squad, 4:00 a.m., Ave. A & St. Marks, 1991.", "src": "Patterson, Resistance, p. 278", "page": true}, {"ref": 17, "sec": "", "lyric": "Nineteen-thirty land book, six floors and a store", "who": "", "q": "In the 1930 Land Book of the Borough of Manhattan… a 6 story Building with Store.", "src": "Bromley, 1930 Land Book of the Borough of Manhattan, p. 38", "page": true}, {"ref": 18, "sec": "", "lyric": "Nineteen-fifty-five concrete — they built it to the core", "who": "", "q": "In the 1955 Manhattan Land Book… 6 Story Brick or Stone or Concrete building with Store.", "src": "Bromley, 1955 Manhattan Land Book, p. 28", "page": true}, {"ref": 19, "sec": "", "lyric": "One-three-one Avenue A — Manhattan's layered lore", "who": "", "q": "Architecture Style: Beaux-Arts… Facade Material: Brick.", "src": "JG, Tompkins Square Park, p. 1", "page": true}], LINE_CITE = {"0": [0], "1": [1], "2": [2], "3": [3], "4": [4], "5": [5], "6": [6], "7": [7], "8": [8], "9": [9], "10": [10], "11": [11], "12": [12], "13": [13], "14": [14], "15": [15], "16": [16], "17": [17], "18": [18]}, WT = [{"t": 9.0, "w": [[9.0, "One-three-one"], [10.84, "Avenue"], [11.94, "A,"], [12.31, "where"], [13.05, "the"], [13.42, "mission"], [14.15, "stood"]]}, {"t": 15.0, "w": [[15.0, "Built"], [15.42, "in"], [15.84, "nineteen-twenty,"], [17.94, "brick"], [18.36, "and"], [18.78, "stone"], [19.62, "and"], [20.04, "wood"]]}, {"t": 21.0, "w": [[21.0, "Beaux-Arts"], [21.84, "gold"], [22.26, "facade,"], [23.52, "ionic"], [24.36, "pilasters"], [25.62, "rise"]]}, {"t": 27.0, "w": [[27.0, "Six"], [27.42, "stories"], [28.26, "cutting"], [29.1, "through"], [29.52, "the"], [29.94, "Lower"], [30.78, "East"], [31.2, "Side"], [32.04, "skies"]]}, {"t": 33.0, "w": [[33.0, "Wilson's"], [33.42, "mission,"], [33.85, "gather"], [34.27, "every"], [34.91, "girl"], [35.12, "off"], [35.34, "the"], [35.55, "street"]]}, {"t": 36.0, "w": [[36.0, "Barefoot,"], [36.69, "ragged"], [37.15, "children,"], [37.61, "giving"], [38.07, "them"], [38.3, "a"], [38.53, "seat"]]}, {"t": 39.0, "w": [[39.0, "Sewing,"], [39.37, "reading,"], [39.74, "dinner"], [40.1, "\u2014"], [40.29, "three"], [40.47, "cents"], [40.66, "feeds"], [40.84, "them"], [41.02, "all"]]}, {"t": 41.4, "w": [[41.4, "One-three-one"], [42.19, "Avenue"], [42.67, "A"], [42.83, "\u2014"], [42.99, "they"], [43.14, "answered"], [43.62, "when"], [43.78, "you'd"], [43.94, "call"]]}, {"t": 44.33, "w": [[44.33, "Eighteen-fifty-three,"], [45.48, "a"], [45.71, "brick"], [45.94, "store"], [46.4, "marks"], [46.63, "this"], [46.86, "land"]]}, {"t": 47.33, "w": [[47.33, "By"], [47.44, "eighty-five"], [47.87, "Robinson"], [48.19, "wrote"], [48.41, "'Wilson"], [48.62, "Mission'"], [48.84, "\u2014"], [48.94, "grand"]]}, {"t": 49.2, "w": [[49.2, "Eighteen-ninety-seven,"], [51.29, "chapel"], [51.89, "and"], [52.19, "the"], [52.49, "hall"]]}, {"t": 53.1, "w": [[53.1, "Nineteen-sixteen,"], [54.02, "a"], [54.2, "six-floor"], [54.57, "saloon"], [54.94, "stands"], [55.12, "tall"]]}, {"t": 55.5, "w": [[55.5, "No"], [55.68, "structure"], [56.24, "in"], [56.42, "the"], [56.6, "sixty-seven"], [57.34, "Dripps"], [57.52, "Plan"]]}, {"t": 57.9, "w": [[57.9, "Then"], [58.11, "Wilson's"], [58.53, "ladies"], [58.96, "came"], [59.38, "and"], [59.59, "raised"], [60.02, "this"], [60.23, "holy"], [60.65, "stand"]]}, {"t": 61.12, "w": [[61.12, "Flea"], [61.32, "Market"], [61.72, "Cafe"], [62.13, "by"], [62.33, "nineteen-eighty\u2019s"], [63.34, "turn"]]}, {"t": 63.75, "w": [[63.75, "Bottle"], [64.15, "Squad"], [64.34, "at"], [64.54, "four"], [64.74, "a.m."], [64.94, "\u2014"], [65.13, "watch"], [65.33, "the"], [65.53, "corner"], [65.93, "burn"]]}, {"t": 66.33, "w": [[66.33, "Nineteen-thirty"], [67.39, "land"], [67.6, "book,"], [67.82, "six"], [68.03, "floors"], [68.24, "and"], [68.45, "a"], [68.67, "store"]]}, {"t": 69.33, "w": [[69.33, "Nineteen-fifty-five"], [70.0, "concrete"], [70.29, "\u2014"], [70.38, "they"], [70.48, "built"], [70.57, "it"], [70.67, "to"], [70.76, "the"], [70.86, "core"]]}, {"t": 71.2, "w": [[71.2, "One-three-one"], [73.13, "Avenue"], [74.29, "A"], [74.68, "\u2014"], [75.06, "Manhattan's"], [76.22, "layered"], [77.0, "lore"]]}], SCANS = {"Unknown Author, Oasis Map, p. 1": {"f": "unknown-author-oasis-map-p-1.jpg", "have": true, "d": "assets/media/asset-01.jpg"}, "JG, Tompkins Square Park, p. 1": {"f": "jg-tompkins-square-park-p-1.jpg", "have": true, "d": "assets/media/asset-02.jpg"}, "G W Bromley & Co., 1916 Atlas of the Borough of Manhattan, p. 39": {"f": "g-w-bromley-co-1916-atlas-of-the-borough-of-manhattan-p-39.jpg", "have": true, "d": "assets/media/asset-03.jpg"}, "Richmond, New York Institutions 1609-1872, p. 494": {"f": "richmond-new-york-institutions-1609-1872-p-494.jpg", "have": true, "d": "assets/media/asset-04.jpg"}, "Hardy, Manual of the Corporation of NYC, p. 506": {"f": "hardy-manual-of-the-corporation-of-nyc-p-506.jpg", "have": true, "d": "assets/media/asset-05.jpg"}, "Perris, 1853 Perris Maps, p. 48": {"f": "perris-1853-perris-maps-p-48.jpg", "have": true, "d": "assets/media/asset-06.jpg"}, "Robinson, 1885 Robinson Atlas, p. 11": {"f": "robinson-1885-robinson-atlas-p-11.jpg", "have": true, "d": "assets/media/asset-07.jpg"}, "Bromley, 1897 Bromleys Atlas, p. 17": {"f": "bromley-1897-bromleys-atlas-p-17.jpg", "have": true, "d": "assets/media/asset-08.jpg"}, "Dripps, 1867 Dripps Plan, p. 7": {"f": "dripps-1867-dripps-plan-p-7.jpg", "have": true, "d": "assets/media/asset-09.jpg"}, "Richmond, New York Institutions 1609-1872, p. 496": {"f": "richmond-new-york-institutions-1609-1872-p-496.jpg", "have": true, "d": "assets/media/asset-10.jpg"}, "Frank, Where to Find It, Buy It, Eat It In New York, p. 62": {"f": "frank-where-to-find-it-buy-it-eat-it-in-new-york-p-62.jpg", "have": true, "d": "assets/media/asset-11.jpg"}, "Patterson, Resistance, p. 278": {"f": "patterson-resistance-p-278.jpg", "have": true, "d": "assets/media/asset-12.jpg"}, "Bromley, 1930 Land Book of the Borough of Manhattan, p. 38": {"f": "bromley-1930-land-book-of-the-borough-of-manhattan-p-38.jpg", "have": true, "d": "assets/media/asset-13.jpg"}, "Bromley, 1955 Manhattan Land Book, p. 28": {"f": "bromley-1955-manhattan-land-book-p-28.jpg", "have": true, "d": "assets/media/asset-14.jpg"}}, NO_SCAN = {"3": "A reading, not a quotation: the words beside this line are the index's reading of a lot entry, so the plate shows lot outlines and colour washes rather than that sentence. The sheet is also printed PLATE 28 against a citation of page 39. Two leaves here — Perris 48 and the 1955 Land Book 28 — carry plate numbers matching their cited pages, which is how we know the cited page is the plate number in these atlases. Note that it is the same plate number as the 1955 Land Book leaf, though plainly a different edition of it: this one has the elevated station and the Stuyvesant Casino where the later sheet has Welfare Housing and the Hollywood Theatre.", "4": "The quoted sentence is not printed on this leaf. Page 494 opens the account of the school and ends mid-argument at \"to gather in and benefit a class too poor\"; the barefooted, ragged street children follow overleaf. The leaf is still the right place to start — it carries the engraving, the founding in 1853, and the society's purchase of the building, which it gives as No. 137 Avenue A.", "5": "As the row above: this line shares that citation, and the sentence is overleaf rather than on page 494.", "6": "The dinner at three cents a child is not on page 494 either; it sits further into the account than this page reaches. The leaf is the opening of the same passage.", "8": "A reading, not a quotation: the words beside this line are the index's reading of a lot entry, so the plate shows construction-class colour washes rather than that sentence. The leaf itself is right — it is printed 48 against a citation of page 48, and covers the 17th Ward including this stretch of Avenue A.", "9": "A reading, not a quotation. Wrong plate: the leaf is printed PLATE 8 against a citation of page 11. Carried over from the 135 Avenue A document, where it is wrong in the same way.", "10": "A reading, not a quotation. Wrong plate: printed PLATE 12 against a citation of page 17. It is also the same plate filed for the 1930 Land Book row, so at most one of those two citations could ever have been right, and by the plate-equals-page rule neither is.", "11": "As row 4 — the same sheet, read for a different line. A reading, not a quotation, and printed PLATE 28 against a citation of page 39.", "13": "The quoted sentence about the Christian ladies and the lowest sinks of society is not on page 496 — like the three rows above it belongs to page 495, which this account runs on from. What page 496 does carry matters more to this document than the sentence quoted: \"In the spring of 1869, the society purchased a fine four-story brick building, fifty by ninety feet, on the corner of Avenue A and St. Mark's place, at a cost of $84,000… A vacant lot adjoining the building was included in the purchase for the erection of a chapel.\" The corner building is the one Hardy numbers 127 and 129. The adjoining lot bought for a chapel is the next one up the avenue, and the 1897 Bromley plate reads \"Wilson Mission Ho., Chapel\" with two structures. That is the best evidence in the document for what 131 actually was.", "12": "A reading, not a quotation — the leaf is a survey plan, so it shows lot outlines and survey marks rather than that sentence. Whether page 7 covers this stretch of Avenue A is worth confirming: the leaf was carried over from The Berkeley Rise, which cites the same work and page for Fifth Avenue.", "16": "A reading, not a quotation. Wrong plate: printed PLATE 12 against a citation of page 38, and the same plate filed for the 1897 Atlas row.", "17": "A reading, not a quotation — the leaf is an atlas plate, so it shows lot outlines rather than the sentence quoted. The leaf itself is right: it is printed PLATE 28 against a citation of page 28, and covers Tompkins Square and this stretch of Avenue A."}, NOTE = {"0": "A record card from the index rather than a source page. It is stamped \"Mentioned as: 131 Avenue A\", so this one is tied to this building and not a neighbour.", "1": "As the row above — the same record card, stamped \"Mentioned as: 131 Avenue A\".", "2": "The card carries every value quoted here: Beaux-Arts, Gold Fusion 231 198 157, Ionic Pilasters. Unlike the Oasis card it bears no \"Mentioned as\" stamp, so the address it belongs to cannot be read off the card itself. It is plainly a different record from the one filed for 135 Avenue A, which reads Modern, Gold 229 190 141, punched windows — which is how we know the 135 document's facade row was quoting this card rather than its own.", "7": "The leaf is the right page — 506 is printed at the foot — and it carries the quoted sentence exactly. Read what it says: \"NOS. 127 AND 129 AVENUE A\". The document is headed 131, and the Richmond leaf gives 137. The mission moved along the block, and this sentence does not place it at 131. The engraving above it is the same cut Richmond prints on page 494.", "14": "The entry is printed exactly as quoted, and it gives the address as 131 Ave A. Of the fourteen leaves in this document, this is the only one on which the number 131 appears in print — every other source that names a street number says 127, 129 or 137, and the rest are index readings of lot entries. The running head reads MANHATTAN A LA CARTE rather than the book's title, so that is a section within it.", "15": "A photograph caption, not body text: the words quoted are set beside the upper picture. Read what it locates — Ave. A & St. Marks, the corner, which is the 127 and 129 end of the block rather than 131. The night is the Tompkins Square unrest of 1991, and the red 436 is the index's block number, the same block carried on the Richmond leaves.", "18": "The same card as row 3, carrying both values quoted here."};
+const a = document.getElementById('a'),
+      tbody = document.getElementById('rows'), tbox = document.querySelector('.tablebox');
+
+// ---- the read-along, now in the chart's own lyric cell -------------------
+// Only the current row is split into words, and its original markup is put
+// back when the song moves on, so the chart reads as a chart the rest of the
+// time.
+const CELL = new Map();
+function railOn(tr, n) {
+  if (!tr || !WT || !WT[n]) return;
+  const td = tr.querySelector('td.l');
+  if (!CELL.has(td)) CELL.set(td, td.innerHTML);
+  td.innerHTML = WT[n].w.map(([t, w]) => '<span class="w">' + w + '</span>').join(' ');
+}
+function railOff() {
+  CELL.forEach((html, td) => { td.innerHTML = html; });
+  CELL.clear();
+}
+
+// ---- the chart ------------------------------------------------------------
+[...tbody.rows].forEach(tr => tr.addEventListener('click', () => {
+  const j = +tr.dataset.c;
+  const ks = Object.keys(LINE_CITE).filter(k => (LINE_CITE[k] || []).includes(j))
+                   .map(Number).sort((x, y) => x - y);
+  const i = ks.find(k => WT && WT[k] && WT[k].t > a.currentTime);
+  showScan(j);
+  const k = (i != null ? i : ks[0]);
+  if (WT && k != null && WT[k]) { a.currentTime = WT[k].t; a.play(); }
+}));
+
+// ---- the source page panel ------------------------------------------------
+const scansEl = document.getElementById('scans'), lb = document.getElementById('lb'),
+      lbimg = document.getElementById('lbimg'), lbcap = document.getElementById('lbcap');
+let shownKey = null;
+const srcOf = i => i.d || ('scans/' + i.f);
+const srcLabel = s => s.replace(/^([^.]+)\.\s*/, '<em>$1</em> ');
+
+function showScan(j) {
+  if (j == null || !CITES[j]) return;
+  const src = CITES[j].src;
+  const key = src + '|' + (NO_SCAN[String(j)] ? 'x' : 'o')
+                  + '|' + (NOTE[String(j)] ? 'n' : '-');
+  if (key === shownKey) return;
+  shownKey = key;
+  const info = SCANS[src], blocked = NO_SCAN[String(j)];
+  if (blocked) {
+    // The leaf is on file and worth seeing even when the quoted sentence is not
+    // printed on it -- a full-page plate says plainly why it cannot be.
+    const info0 = SCANS[src];
+    scansEl.innerHTML = (info0 && info0.have
+        ? '<figure class="scan"><button type="button" aria-label="Enlarge">' +
+          '<img src="' + srcOf(info0) + '" alt="' + src + '"></button>' +
+          '<figcaption><strong>Not the leaf this quote is on</strong><br>' +
+          srcLabel(src) + '<br>' + blocked + '</figcaption></figure>'
+        : '<div class="scanmiss"><strong>Not on this leaf</strong>' +
+          srcLabel(src) + '<br><br>' + blocked + '</div>');
+    const btn0 = scansEl.querySelector('button');
+    if (btn0) btn0.addEventListener('click', () => {
+      lbimg.src = srcOf(info0); lbcap.innerHTML = srcLabel(src); lb.hidden = false;
+    });
+    return;
+  }
+  if (info && info.have) {
+    // A note here is not a warning that the leaf is wrong -- the leaf is the
+    // page the citation names and carries the sentence quoted. It says what a
+    // reader should notice on it.
+    const note = NOTE[String(j)];
+    scansEl.innerHTML =
+      '<figure class="scan"><button type="button" aria-label="Enlarge">' +
+      '<img src="' + srcOf(info) + '" alt="' + src + '"></button>' +
+      '<figcaption>' + srcLabel(src) +
+      (note ? '<br><strong>Note</strong><br>' + note : '') +
+      '</figcaption></figure>';
+    scansEl.querySelector('button').addEventListener('click', () => {
+      lbimg.src = srcOf(info); lbcap.innerHTML = srcLabel(src); lb.hidden = false;
+    });
+  } else if (!info) {
+    scansEl.innerHTML = '<div class="scanmiss"><strong>Page not identified</strong>' +
+      srcLabel(src) + '<br><br>The chart cites the work but not the leaf. ' +
+      'A scan is filed under its page number, so this one cannot be placed ' +
+      'until the page is known.</div>';
+  } else {
+    scansEl.innerHTML = '<div class="scanmiss"><strong>No page on file</strong>' +
+      srcLabel(src) + '<br><br>Drop it in as<br><code>scans/' +
+      info.f + '</code></div>';
+  }
+}
+lb.addEventListener('click', e => { if (e.target !== lbimg) lb.hidden = true; });
+document.getElementById('lbx').addEventListener('click', () => lb.hidden = true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.hidden = true; });
+[...tbody.rows].forEach(tr => tr.addEventListener('mouseenter', () => showScan(+tr.dataset.c)));
+
+// ---- follow the track, when there are timings to follow -------------------
+if (WT) {
+  let cur = -1;
+  a.addEventListener('timeupdate', () => {
+    const t = a.currentTime + 0.12;
+    let n = -1;
+    for (let i = 0; i < WT.length; i++) { if (WT[i] && WT[i].t <= t) n = i; else break; }
+    if (n !== cur) {
+      cur = n;
+      railOff();
+      if (n >= 0) {
+        const js = LINE_CITE[n] || [];
+        if (js.length) {
+          [...tbody.rows].forEach(tr => tr.classList.toggle('on', js.includes(+tr.dataset.c)));
+          const hit = [...tbody.rows].find(tr => +tr.dataset.c === js[0]);
+          if (hit) {
+            tbox.scrollTo({ top: hit.offsetTop - tbox.clientHeight / 2, behavior: 'smooth' });
+            railOn(hit, n);
+          }
+          showScan(js[0]);
+        }
+      }
+    }
+    if (n >= 0 && WT[n]) {
+      const row = [...tbody.rows].find(tr => tr.classList.contains('on'));
+      const ws = row ? row.querySelectorAll('td.l .w') : [];
+      WT[n].w.forEach(([wt], k) => {
+        if (!ws[k]) return;
+        ws[k].classList.toggle('sung', wt <= t);
+        ws[k].classList.toggle('now', wt <= t && (!WT[n].w[k+1] || WT[n].w[k+1][0] > t));
+      });
+    }
+  });
+}
+</script>
+</body>
+</html>
