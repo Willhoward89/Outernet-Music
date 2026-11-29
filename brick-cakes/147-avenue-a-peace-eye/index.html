@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Peace Eye</title>
+<meta name="description" content="147 Avenue A — Peace Eye on Avenue A, with lyrics and sources">
+<style>
+  :root{--bg:#0b0b0c;--panel:#141416;--fg:#f4f1ea;--dim:#6f6c66;--past:#a8a49c;
+        --accent:#ffb347;--line:#26262a;
+        --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+        --serif:Georgia,"Times New Roman",serif;color-scheme:dark}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans)}
+  main{max-width:1900px;margin:0 auto;
+       padding-block:16px 32px;
+       padding-left:max(16px,env(safe-area-inset-left,0px));
+       padding-right:max(16px,env(safe-area-inset-right,0px))}
+  header{margin-bottom:14px}
+  .titlerow{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  h1{margin:0;font-size:clamp(1.2rem,2.4vw,1.6rem);letter-spacing:.01em;text-wrap:balance}
+  .sub{color:var(--dim);font-size:.95rem}
+  .bar{margin-top:12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+       background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+  audio{flex:1 1 320px;min-width:260px;height:36px}
+  .barnote{color:var(--dim);font-size:.82rem}
+
+  /* The chart takes the stage; the lyric rail runs beside it. */
+  .stage{display:block}
+  .chartwrap{min-width:0}
+  h2{font-size:1rem;margin:0}
+  .charthead{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px}
+  .chartnote{color:var(--dim);font-size:.82rem;margin:0}
+  .tablebox{position:relative;overflow:auto;max-height:var(--ch,72vh);scroll-behavior:smooth;
+            scrollbar-width:thin;scrollbar-color:#333 transparent;
+            border:1px solid var(--line);border-radius:10px}
+  table.chart{border-collapse:collapse;width:100%;min-width:600px;font-size:.88rem;line-height:1.45}
+  .chart th{position:sticky;top:0;z-index:1;background:var(--panel);text-align:left;
+            font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--dim);
+            font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .chart td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--past)}
+  .chart tr:last-child td{border-bottom:0}
+  .chart td.n{color:var(--accent);font-variant-numeric:tabular-nums;width:3em;opacity:.8}
+  .chart td.s{white-space:nowrap;color:var(--dim)}
+  .chart td.l{color:var(--fg);font-weight:600;min-width:190px}
+  .chart td.q{font-family:var(--serif);font-style:italic;color:var(--fg);min-width:200px}
+  .chart td.q.claim{font-family:var(--sans);font-style:normal;color:var(--past)}
+  .chart td.r{min-width:150px;hyphens:auto}
+  .chart td.r em{font-style:italic;color:var(--past)}
+  .chart td.r .buy{display:inline-block;margin:3px 0 0 6px;padding:1px 7px;
+    font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;
+    border:1px solid currentColor;border-radius:999px;text-decoration:none;
+    vertical-align:1px;white-space:nowrap;color:var(--accent);
+    transition:background .12s,color .12s}
+  .chart td.r .buy:hover{background:var(--accent);color:var(--bg)}
+  .chart td.r .buy:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+  .chart tbody tr{cursor:pointer;transition:background .2s}
+  .chart tbody tr:hover{background:rgba(255,255,255,.03)}
+  .chart tbody tr.on{background:rgba(255,179,71,.11);box-shadow:inset 3px 0 0 var(--accent)}
+  .chart tbody tr.on td{color:var(--fg)}
+  .chart tbody tr.on td.l{color:var(--accent)}
+  .chart tr:focus-visible,.ln:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* The source page sits in its own column between the chart and the rail,
+     so a page can be read against the row that cites it without either moving. */
+  .chartgrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,34vw,620px);
+             gap:14px;align-items:start}
+  .scans{height:var(--ch,72vh);background:var(--panel);border:1px solid var(--line);
+         border-radius:10px;padding:10px;display:flex;gap:10px;min-width:0;overflow:hidden}
+  .scanidle{margin:auto;color:var(--dim);font-size:.9rem;text-align:center;max-width:34ch;line-height:1.6}
+  .scanidle code{color:var(--past);font-size:.95em}
+  .scan{flex:1 1 0;min-width:0;margin:0;display:flex;flex-direction:column;gap:6px;
+        animation:scanin .45s ease both}
+  .scan button{flex:1;min-height:0;padding:0;border:0;background:#0a0a0b;border-radius:6px;
+               cursor:zoom-in;overflow:hidden;display:block}
+  .scan img{width:100%;height:100%;object-fit:contain;display:block}
+  .scan figcaption{font-size:.72rem;color:var(--past);line-height:1.35}
+  .scan figcaption em{color:var(--fg)}
+  .scanmiss{margin:auto;text-align:center;color:var(--dim);font-size:.8rem;line-height:1.5;padding:0 6px}
+  .scanmiss strong{display:block;color:var(--past);font-weight:600;margin-bottom:5px}
+  .scanmiss code{color:var(--accent);opacity:.75;font-size:.92em;word-break:break-all}
+  @keyframes scanin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .lb{position:fixed;inset:0;z-index:50;background:rgba(5,5,6,.92);display:flex;
+      flex-direction:column;align-items:center;justify-content:center;gap:10px;
+      padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px))
+              calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+      cursor:zoom-out}
+  .lb[hidden]{display:none}
+  .lb img{max-width:100%;max-height:calc(100% - 70px);object-fit:contain;border-radius:4px}
+  .lbcap{color:var(--past);font-size:.85rem;text-align:center}
+  .lbcap em{color:var(--fg)}
+  .lbx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));
+       right:max(12px,env(safe-area-inset-right,0px));background:var(--panel);color:var(--fg);
+       border:1px solid var(--line);border-radius:6px;padding:6px 12px;font:inherit;
+       font-size:.85rem;cursor:pointer}
+  .lbx:focus-visible,.scan button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .chart td.l .w{transition:color .12s}
+  .chart tr.on td.l{color:rgba(244,241,234,.42)}
+  .chart tr.on td.l .w.sung{color:var(--fg)}
+  .chart tr.on td.l .w.now{color:var(--accent);text-shadow:0 0 14px rgba(255,179,71,.5)}
+  .ref{font-size:.62em;font-weight:600;color:var(--accent);opacity:.6;vertical-align:super;
+       margin-left:3px;font-variant-numeric:tabular-nums}
+  .nosync{color:var(--dim);font-size:.78rem;line-height:1.5;margin:0 0 14px;
+          padding:9px 11px;background:rgba(255,179,71,.07);border:1px solid rgba(255,179,71,.22);
+          border-radius:7px}
+  footer{color:var(--dim);font-size:.85rem;margin-top:28px;text-align:center}
+  @media (max-width:1100px){
+    .chartgrid{grid-template-columns:minmax(0,1fr)}
+    .scans{height:auto;min-height:0}
+    .scan button{height:56vh;flex:none}
+  }
+  @media (max-width:880px){
+    .tablebox{max-height:64vh!important}
+  }
+  @media (prefers-reduced-motion:reduce){.tablebox{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="titlerow">
+      <h1>Peace Eye on Avenue A</h1>
+      <div class="sub">147 Avenue A</div>
+    </div>
+    <div class="bar">
+      <audio id="a" controls preload="metadata" src="assets/media/score.mp3"></audio>
+      <span class="barnote">1 min 40 s</span>
+    </div>
+  </header>
+  <div class="stage">
+    <section class="chartwrap" aria-labelledby="ch">
+      <div class="charthead">
+        <h2 id="ch">Citation chart</h2>
+        <p class="chartnote">Every line of the song is sourced &mdash; one row per sung line, 19 rows drawing on 13 distinct source pages. The current line reads along in place; tap any row to jump the track to it.</p>
+      </div>
+      <div class="chartgrid">
+        <div class="tablebox">
+          <table class="chart">
+            <thead><tr><th>#</th><th>Lyric</th><th>Supporting quote</th><th>Source</th></tr></thead>
+            <tbody id="rows"><tr data-c="0" tabindex="0"><td class="n">1</td><td class="l">One-four-seven Avenue A, where the borough breathes</td><td class="q">Was built in 1900.</td><td class="r">Unknown Author, Oasis Map, p. 1</td></tr><tr data-c="1" tabindex="0"><td class="n">2</td><td class="l">Built in nineteen-hundred, counterculture seeds</td><td class="q">Was built in 1900.</td><td class="r">Unknown Author, Oasis Map, p. 1</td></tr><tr data-c="2" tabindex="0"><td class="n">3</td><td class="l">Strictly Kosher signs left hanging on the wall</td><td class="q">It read 'Strictly Kosher' in both English and Hebrew. He left it that way.</td><td class="r">Katz &amp; Kott, Rock and Roll Explorer Guide to New York, p. 142</td></tr><tr data-c="3" tabindex="0"><td class="n">4</td><td class="l">Beatnik to hippie, one storefront held it all</td><td class="q">A poet providing a bridge between Beatnik and Hippie generation.</td><td class="r">Patterson, Jews a Peoples History of the Lower East Side Volume 3, p. 226</td></tr><tr data-c="4" tabindex="0"><td class="n">5</td><td class="l">Peace Eye on Avenue A, the block never sleeps</td><td class="q">The Peace Eye became a popular destination and meeting place for the burgeoning East Village music and literary scene.</td><td class="r">Katz &amp; Kott, Rock and Roll Explorer Guide to New York, p. 142</td></tr><tr data-c="5" tabindex="0"><td class="n">6</td><td class="l">Five stories of brick where the underground creeps</td><td class="q">a 5 story brick building, a brick building.</td><td class="r">Bromley, 1897 Bromleys Atlas, p. 17<a class="buy" href="https://www.abebooks.com/servlet/SearchResults?kn=Bromley+Atlas+of+the+City+of+New+York+1897" target="_blank" rel="nofollow noopener" title="AbeBooks — the 1897 atlas, scarce — usually only one or two copies listed at a time" onclick="event.stopPropagation()">Buy</a></td></tr><tr data-c="6" tabindex="0"><td class="n">7</td><td class="l">From Avenue A where the dissidents stood</td><td class="q">Peace-Eye will reopen at 147 Ave. A.</td><td class="r">Patterson, Resistance, p. 243</td></tr><tr data-c="7" tabindex="0"><td class="n">8</td><td class="l">East Side to East Village — raised this neighborhood</td><td class="q">Forget about the 'East Village.' This phrase was not turned until the 1960s.</td><td class="r">Tosches, King of the Jews, p. 123</td></tr><tr data-c="8" tabindex="0"><td class="n">9</td><td class="l">Eighteen-fifty-three, a dwelling lines the street</td><td class="q">a Brick or stone dwelling first class (slate or metal roof &amp; coped) with stores under.</td><td class="r">Perris, 1853 Perris Maps, p. 48<a class="buy" href="https://www.abebooks.com/servlet/SearchResults?tn=Perris+Maps+of+the+City+of+New+York" target="_blank" rel="nofollow noopener" title="AbeBooks — the Perris fire-insurance survey in the used trade — a thin market, two copies listed" onclick="event.stopPropagation()">Buy</a></td></tr><tr data-c="9" tabindex="0"><td class="n">10</td><td class="l">By eighty-five, two brick buildings on the beat</td><td class="q">there is reference to 2 structures; a Brick Building, a Brick Building.</td><td class="r">Robinson, 1885 Robinson Atlas, p. 11<a class="buy" href="https://www.abebooks.com/servlet/SearchResults?kn=Robinson+Atlas+of+the+City+of+New+York+1885" target="_blank" rel="nofollow noopener" title="AbeBooks — 5 copies, from about US$40; bound originals run far higher" onclick="event.stopPropagation()">Buy</a></td></tr><tr data-c="10" tabindex="0"><td class="n">11</td><td class="l">Ninety-seven, five stories reaching for the sky</td><td class="q">a 5 story brick building.</td><td class="r">Bromley, 1897 Bromleys Atlas, p. 17<a class="buy" href="https://www.abebooks.com/servlet/SearchResults?kn=Bromley+Atlas+of+the+City+of+New+York+1897" target="_blank" rel="nofollow noopener" title="AbeBooks — the 1897 atlas, scarce — usually only one or two copies listed at a time" onclick="event.stopPropagation()">Buy</a></td></tr><tr data-c="11" tabindex="0"><td class="n">12</td><td class="l">Nineteen-sixteen, that storefront never said goodbye</td><td class="q">a 5 story brick building with store with 5 story brick rear.</td><td class="r">G W Bromley &amp; Co., 1916 Atlas of the Borough of Manhattan, p. 40</td></tr><tr data-c="12" tabindex="0"><td class="n">13</td><td class="l">Eighteen-sixty-seven — not a structure stood</td><td class="q">there is reference to 0 structures.</td><td class="r">Dripps, 1867 Dripps Plan, p. 7<a class="buy" href="https://www.abebooks.com/servlet/SearchResults?kn=Dripps+Map+of+the+City+of+New+York" target="_blank" rel="nofollow noopener" title="AbeBooks — 10 Dripps maps of the city in the used trade, from about US$25" onclick="event.stopPropagation()">Buy</a></td></tr><tr data-c="13" tabindex="0"><td class="n">14</td><td class="l">Then nineteen-hundred came and raised this neighborhood</td><td class="q">Was built in 1900.</td><td class="r">Unknown Author, Oasis Map, p. 1</td></tr><tr data-c="14" tabindex="0"><td class="n">15</td><td class="l">A poet from Missouri, underground in every zone</td><td class="q">Born August 17, 1939. Kansas City, Missouri.</td><td class="r">Patterson, Jews a Peoples History of the Lower East Side Volume 3, p. 226</td></tr><tr data-c="15" tabindex="0"><td class="n">16</td><td class="l">Comix on the walls — Crumb, Spiegelman, set the tone</td><td class="q">That year it featured an exhibition of the new school of underground comix artists, including R. Crumb, Spain Rodriguez, Kim Deitch, Art Spiegelman, and others.</td><td class="r">Katz &amp; Kott, Rock and Roll Explorer Guide to New York, p. 143</td></tr><tr data-c="16" tabindex="0"><td class="n">17</td><td class="l">Nineteen-thirty land book, five stories with the store</td><td class="q">a 5 story Building with Store.</td><td class="r">Bromley, 1930 Land Book of the Borough of Manhattan, p. 39<a class="buy" href="https://www.abebooks.com/servlet/SearchResults?kn=Bromley+Manhattan+Land+Book" target="_blank" rel="nofollow noopener" title="AbeBooks — the Land Book series — the same search that carries the 1934 and 1955 volumes; the 1930 is not always listed separately" onclick="event.stopPropagation()">Buy</a></td></tr><tr data-c="17" tabindex="0"><td class="n">18</td><td class="l">Fifty-five Manhattan, brick and concrete to the core</td><td class="q">5 Story Brick or Stone or Concrete building with Store.</td><td class="r">Bromley, 1955 Manhattan Land Book, p. 29<a class="buy" href="https://www.abebooks.com/servlet/SearchResults?kn=Bromley+Manhattan+Land+Book" target="_blank" rel="nofollow noopener" title="AbeBooks — 8 copies of the Land Book in the used trade, from about US$9 to US$1,450 depending on year and binding" onclick="event.stopPropagation()">Buy</a></td></tr><tr data-c="18" tabindex="0"><td class="n">19</td><td class="l">One-four-seven Avenue A — Manhattan's layered lore</td><td class="q">Was built in 1900.</td><td class="r">Unknown Author, Oasis Map, p. 1</td></tr></tbody>
+          </table>
+        </div>
+        <aside class="scans" id="scans" aria-live="polite" aria-label="Source pages">
+          <p class="scanidle">The page behind each citation appears here as the song reaches it.</p>
+        </aside>
+      </div>
+      
+    </section>
+  </div>
+  <footer>&copy; Pinball Publishing</footer>
+  <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Source page">
+    <button class="lbx" id="lbx" type="button" aria-label="Close">Close</button>
+    <img id="lbimg" alt="">
+    <div class="lbcap" id="lbcap"></div>
+  </div>
+</main>
+<script>
+const LYRICS = [{"s": "", "l": "One-four-seven Avenue A, where the borough breathes"}, {"s": "", "l": "Built in nineteen-hundred, counterculture seeds"}, {"s": "", "l": "Strictly Kosher signs left hanging on the wall"}, {"s": "", "l": "Beatnik to hippie, one storefront held it all"}, {"s": "", "l": "Peace Eye on Avenue A, the block never sleeps"}, {"s": "", "l": "Five stories of brick where the underground creeps"}, {"s": "", "l": "From Avenue A where the dissidents stood"}, {"s": "", "l": "East Side to East Village — raised this neighborhood"}, {"s": "", "l": "Eighteen-fifty-three, a dwelling lines the street"}, {"s": "", "l": "By eighty-five, two brick buildings on the beat"}, {"s": "", "l": "Ninety-seven, five stories reaching for the sky"}, {"s": "", "l": "Nineteen-sixteen, that storefront never said goodbye"}, {"s": "", "l": "Eighteen-sixty-seven — not a structure stood"}, {"s": "", "l": "Then nineteen-hundred came and raised this neighborhood"}, {"s": "", "l": "A poet from Missouri, underground in every zone"}, {"s": "", "l": "Comix on the walls — Crumb, Spiegelman, set the tone"}, {"s": "", "l": "Nineteen-thirty land book, five stories with the store"}, {"s": "", "l": "Fifty-five Manhattan, brick and concrete to the core"}, {"s": "", "l": "One-four-seven Avenue A — Manhattan's layered lore"}], CITES = [{"ref": 1, "sec": "", "lyric": "One-four-seven Avenue A, where the borough breathes", "who": "", "q": "Was built in 1900.", "src": "Unknown Author, Oasis Map, p. 1", "page": true}, {"ref": 2, "sec": "", "lyric": "Built in nineteen-hundred, counterculture seeds", "who": "", "q": "Was built in 1900.", "src": "Unknown Author, Oasis Map, p. 1", "page": true}, {"ref": 3, "sec": "", "lyric": "Strictly Kosher signs left hanging on the wall", "who": "", "q": "It read 'Strictly Kosher' in both English and Hebrew. He left it that way.", "src": "Katz & Kott, Rock and Roll Explorer Guide to New York, p. 142", "page": true}, {"ref": 4, "sec": "", "lyric": "Beatnik to hippie, one storefront held it all", "who": "", "q": "A poet providing a bridge between Beatnik and Hippie generation.", "src": "Patterson, Jews a Peoples History of the Lower East Side Volume 3, p. 226", "page": true}, {"ref": 5, "sec": "", "lyric": "Peace Eye on Avenue A, the block never sleeps", "who": "", "q": "The Peace Eye became a popular destination and meeting place for the burgeoning East Village music and literary scene.", "src": "Katz & Kott, Rock and Roll Explorer Guide to New York, p. 142", "page": true}, {"ref": 6, "sec": "", "lyric": "Five stories of brick where the underground creeps", "who": "", "q": "a 5 story brick building, a brick building.", "src": "Bromley, 1897 Bromleys Atlas, p. 17", "page": true}, {"ref": 7, "sec": "", "lyric": "From Avenue A where the dissidents stood", "who": "", "q": "Peace-Eye will reopen at 147 Ave. A.", "src": "Patterson, Resistance, p. 243", "page": true}, {"ref": 8, "sec": "", "lyric": "East Side to East Village — raised this neighborhood", "who": "", "q": "Forget about the 'East Village.' This phrase was not turned until the 1960s.", "src": "Tosches, King of the Jews, p. 123", "page": true}, {"ref": 9, "sec": "", "lyric": "Eighteen-fifty-three, a dwelling lines the street", "who": "", "q": "a Brick or stone dwelling first class (slate or metal roof & coped) with stores under.", "src": "Perris, 1853 Perris Maps, p. 48", "page": true}, {"ref": 10, "sec": "", "lyric": "By eighty-five, two brick buildings on the beat", "who": "", "q": "there is reference to 2 structures; a Brick Building, a Brick Building.", "src": "Robinson, 1885 Robinson Atlas, p. 11", "page": true}, {"ref": 11, "sec": "", "lyric": "Ninety-seven, five stories reaching for the sky", "who": "", "q": "a 5 story brick building.", "src": "Bromley, 1897 Bromleys Atlas, p. 17", "page": true}, {"ref": 12, "sec": "", "lyric": "Nineteen-sixteen, that storefront never said goodbye", "who": "", "q": "a 5 story brick building with store with 5 story brick rear.", "src": "G W Bromley & Co., 1916 Atlas of the Borough of Manhattan, p. 40", "page": true}, {"ref": 13, "sec": "", "lyric": "Eighteen-sixty-seven — not a structure stood", "who": "", "q": "there is reference to 0 structures.", "src": "Dripps, 1867 Dripps Plan, p. 7", "page": true}, {"ref": 14, "sec": "", "lyric": "Then nineteen-hundred came and raised this neighborhood", "who": "", "q": "Was built in 1900.", "src": "Unknown Author, Oasis Map, p. 1", "page": true}, {"ref": 15, "sec": "", "lyric": "A poet from Missouri, underground in every zone", "who": "", "q": "Born August 17, 1939. Kansas City, Missouri.", "src": "Patterson, Jews a Peoples History of the Lower East Side Volume 3, p. 226", "page": true}, {"ref": 16, "sec": "", "lyric": "Comix on the walls — Crumb, Spiegelman, set the tone", "who": "", "q": "That year it featured an exhibition of the new school of underground comix artists, including R. Crumb, Spain Rodriguez, Kim Deitch, Art Spiegelman, and others.", "src": "Katz & Kott, Rock and Roll Explorer Guide to New York, p. 143", "page": true}, {"ref": 17, "sec": "", "lyric": "Nineteen-thirty land book, five stories with the store", "who": "", "q": "a 5 story Building with Store.", "src": "Bromley, 1930 Land Book of the Borough of Manhattan, p. 39", "page": true}, {"ref": 18, "sec": "", "lyric": "Fifty-five Manhattan, brick and concrete to the core", "who": "", "q": "5 Story Brick or Stone or Concrete building with Store.", "src": "Bromley, 1955 Manhattan Land Book, p. 29", "page": true}, {"ref": 19, "sec": "", "lyric": "One-four-seven Avenue A — Manhattan's layered lore", "who": "", "q": "Was built in 1900.", "src": "Unknown Author, Oasis Map, p. 1", "page": true}], LINE_CITE = {"0": [0], "1": [1], "2": [2], "3": [3], "4": [4], "5": [5], "6": [6], "7": [7], "8": [8], "9": [9], "10": [10], "11": [11], "12": [12], "13": [13], "14": [14], "15": [15], "16": [16], "17": [17], "18": [18]}, WT = [{"t": 20.0, "w": [[20.0, "One-four-seven"], [21.5, "Avenue"], [22.39, "A,"], [22.69, "where"], [23.29, "the"], [23.59, "borough"], [24.19, "breathes"]]}, {"t": 25.2, "w": [[25.2, "Built"], [25.36, "in"], [25.53, "nineteen-hundred,"], [26.34, "counterculture"], [27.15, "seeds"]]}, {"t": 27.5, "w": [[27.5, "Strictly"], [27.92, "Kosher"], [28.34, "signs"], [28.55, "left"], [28.75, "hanging"], [29.17, "on"], [29.38, "the"], [29.59, "wall"]]}, {"t": 30.0, "w": [[30.0, "Beatnik"], [30.42, "to"], [30.64, "hippie,"], [31.06, "one"], [31.49, "storefront"], [32.12, "held"], [32.34, "it"], [32.55, "all"]]}, {"t": 33.0, "w": [[33.0, "Peace"], [33.4, "Eye"], [33.6, "on"], [33.8, "Avenue"], [34.4, "A,"], [34.6, "the"], [34.8, "block"], [35.0, "never"], [35.4, "sleeps"]]}, {"t": 35.83, "w": [[35.83, "Five"], [36.27, "stories"], [36.71, "of"], [36.93, "brick"], [37.15, "where"], [37.59, "the"], [37.8, "underground"], [38.46, "creeps"]]}, {"t": 38.93, "w": [[38.93, "From"], [39.11, "Avenue"], [39.67, "A"], [39.85, "where"], [40.22, "the"], [40.4, "dissidents"], [40.95, "stood"]]}, {"t": 41.33, "w": [[41.33, "East"], [41.5, "Side"], [41.83, "to"], [42.0, "East"], [42.17, "Village"], [42.67, "\u2014"], [42.84, "raised"], [43.17, "this"], [43.34, "neighborhood"]]}, {"t": 44.06, "w": [[44.06, "Eighteen-fifty-three,"], [45.02, "a"], [45.21, "dwelling"], [45.59, "lines"], [45.98, "the"], [46.17, "street"]]}, {"t": 46.56, "w": [[46.56, "By"], [46.75, "eighty-five,"], [47.53, "two"], [47.72, "brick"], [47.92, "buildings"], [48.31, "on"], [48.5, "the"], [48.69, "beat"]]}, {"t": 49.09, "w": [[49.09, "Ninety-seven,"], [50.01, "five"], [50.37, "stories"], [50.74, "reaching"], [51.11, "for"], [51.29, "the"], [51.47, "sky"]]}, {"t": 51.88, "w": [[51.88, "Nineteen-sixteen,"], [52.67, "that"], [52.83, "storefront"], [53.31, "never"], [53.62, "said"], [53.78, "goodbye"]]}, {"t": 54.29, "w": [[54.29, "Eighteen-sixty-seven"], [55.44, "\u2014"], [55.63, "not"], [55.82, "a"], [56.02, "structure"], [56.59, "stood"]]}, {"t": 57.0, "w": [[57.0, "Then"], [57.13, "nineteen-hundred"], [57.8, "came"], [58.06, "and"], [58.2, "raised"], [58.46, "this"], [58.6, "neighborhood"]]}, {"t": 59.17, "w": [[59.17, "A"], [59.38, "poet"], [59.58, "from"], [59.79, "Missouri,"], [60.41, "underground"], [61.04, "in"], [61.24, "every"], [61.86, "zone"]]}, {"t": 62.55, "w": [[62.55, "Comix"], [63.06, "on"], [63.31, "the"], [63.56, "walls"], [63.81, "\u2014"], [64.07, "Crumb,"], [64.32, "Spiegelman,"], [65.08, "set"], [65.33, "the"], [65.59, "tone"]]}, {"t": 66.4, "w": [[66.4, "Nineteen-thirty"], [67.5, "land"], [67.72, "book,"], [67.95, "five"], [68.39, "stories"], [68.83, "with"], [69.05, "the"], [69.27, "store"]]}, {"t": 70.0, "w": [[70.0, "Fifty-five"], [71.15, "Manhattan,"], [72.01, "brick"], [72.3, "and"], [72.59, "concrete"], [73.45, "to"], [73.74, "the"], [74.03, "core"]]}, {"t": 75.0, "w": [[75.0, "One-four-seven"], [76.93, "Avenue"], [78.09, "A"], [78.48, "\u2014"], [78.86, "Manhattan's"], [80.02, "layered"], [80.8, "lore"]]}], SCANS = {"Unknown Author, Oasis Map, p. 1": {"f": "unknown-author-oasis-map-p-1.jpg", "have": true, "d": "assets/media/asset-01.jpg"}, "Katz & Kott, Rock and Roll Explorer Guide to New York, p. 142": {"f": "katz-kott-rock-and-roll-explorer-guide-to-new-york-p-142.jpg", "have": true, "d": "assets/media/asset-02.jpg"}, "Patterson, Jews a Peoples History of the Lower East Side Volume 3, p. 226": {"f": "patterson-jews-a-peoples-history-of-the-lower-east-side-volume-3-p-226.jpg", "have": true, "d": "assets/media/asset-03.jpg"}, "Bromley, 1897 Bromleys Atlas, p. 17": {"f": "bromley-1897-bromleys-atlas-p-17.jpg", "have": true, "d": "assets/media/asset-04.jpg"}, "Patterson, Resistance, p. 243": {"f": "patterson-resistance-p-243.jpg", "have": true, "d": "assets/media/asset-05.jpg"}, "Tosches, King of the Jews, p. 123": {"f": "tosches-king-of-the-jews-p-123.jpg", "have": true, "d": "assets/media/asset-06.jpg"}, "Perris, 1853 Perris Maps, p. 48": {"f": "perris-1853-perris-maps-p-48.jpg", "have": true, "d": "assets/media/asset-07.jpg"}, "Robinson, 1885 Robinson Atlas, p. 11": {"f": "robinson-1885-robinson-atlas-p-11.jpg", "have": true, "d": "assets/media/asset-08.jpg"}, "G W Bromley & Co., 1916 Atlas of the Borough of Manhattan, p. 40": {"f": "g-w-bromley-co-1916-atlas-of-the-borough-of-manhattan-p-40.jpg", "have": true, "d": "assets/media/asset-09.jpg"}, "Dripps, 1867 Dripps Plan, p. 7": {"f": "dripps-1867-dripps-plan-p-7.jpg", "have": true, "d": "assets/media/asset-10.jpg"}, "Katz & Kott, Rock and Roll Explorer Guide to New York, p. 143": {"f": "katz-kott-rock-and-roll-explorer-guide-to-new-york-p-143.jpg", "have": true, "d": "assets/media/asset-11.jpg"}, "Bromley, 1930 Land Book of the Borough of Manhattan, p. 39": {"f": "bromley-1930-land-book-of-the-borough-of-manhattan-p-39.jpg", "have": true, "d": "assets/media/asset-12.jpg"}, "Bromley, 1955 Manhattan Land Book, p. 29": {"f": "bromley-1955-manhattan-land-book-p-29.jpg", "have": true, "d": "assets/media/asset-13.jpg"}}, NO_SCAN = {"4": "The quoted sentence is not printed on page 142. It is on page 143, in the left column, a few lines below the top — and that leaf is on file here too, under row 16. Page 142 carries the start of the Peace Eye entry; this sentence belongs to its continuation. The row wants p. 143.", "5": "A reading, not a quotation: the words beside this line are the index's reading of a lot entry, so the plate shows lot outlines and colour washes rather than that sentence. The sheet is the right one — printed PLATE 12, it covers East 3rd to East 14th from First Avenue to the river, so the whole of Avenue A including this frontage is on it. The plate number and the cited page simply do not agree in this volume; see the note on row 12 for why that is not the defect it looks like.", "8": "A reading, not a quotation: the plate shows construction-class colour washes rather than that sentence. The leaf is printed 48 against a citation of page 48, and covers the 17th Ward including this stretch of Avenue A. Carried over from the 131 and 135 Avenue A documents, which cite the same sheet.", "9": "A reading, not a quotation. The leaf is printed PLATE 8 against a citation of page 11, which looks wrong and is not: the sheet is Part of Ward 17, running from the Bowery to Avenue B and from Rivington up to East 14th, so Avenue A between 9th and 10th is on it. Carried over from the 131 and 135 Avenue A documents, where the same sheet serves the same purpose.", "10": "As row 6 — the same 1897 sheet, read for a different line.", "11": "A reading, not a quotation. The sheet is printed PLATE 29 against a citation of page 40, and it is the right sheet: East 9th to East 14th, Second Avenue to Avenue B, with block 437 along this frontage. Note what this leaf settles. The 131 Avenue A document cites page 39 of the same atlas and its leaf is printed PLATE 28. Two citations, two sheets, the same gap of eleven — so in this volume the cited page runs eleven ahead of the engraved plate, and neither leaf is wrong.", "12": "A reading, not a quotation — the leaf is a survey plan, so it shows lot outlines and survey marks rather than that sentence. Whether page 7 covers this stretch of Avenue A is worth confirming: the leaf was carried over from The Berkeley Rise, which cites the same work and page for Fifth Avenue.", "16": "A reading, not a quotation. Printed PLATE 29 against a citation of page 39 — a gap of ten, where the 1916 atlas shows eleven and the 1955 Land Book shows none. The gap is a property of each volume's own pagination, not a sign of a wrong sheet: this one covers East 9th to East 14th and carries block 437.", "17": "A reading, not a quotation. This is the leaf that shows the gap is real: it is printed PLATE 29 against a citation of page 29, so in the 1955 Land Book the cited page and the engraved plate are the same number — while the 1916 atlas differs by eleven and the 1930 by ten. The sheet covers East 9th to East 14th, Second Avenue to Avenue B."}, NOTE = {"0": "A record card from the index rather than a source page, stamped \"Mentioned as: 147 Avenue A\", so this one is tied to this building and not a neighbour.", "1": "As the row above — the same record card, stamped \"Mentioned as: 147 Avenue A\".", "2": "The sentence is printed exactly as quoted. Read the address above it: the entry heads itself \"383 E. 10th St. / 147 Ave. A\", and the storefront with the Strictly Kosher sign is the East 10th Street one — \"In 1964 he rented a storefront at 383 E. 10th St. in what used to be a kosher butcher shop\". Tosches p. 123 says the same and dates the move: the kosher butcher shop was at 383 East Tenth Street, and the Peace Eye came to 147 Avenue A afterwards. So this line describes the shop before this building, not this building.", "3": "The entry is printed as quoted, and gives the address as 147 Ave. A. The leaf has \"generations\" where this row has \"generation\".", "6": "The timeline entry is printed exactly as quoted, in the 1966 block. The red 437 is the index's block number for this frontage, and it matches the block carried on the 1916, 1930 and 1955 plates in this chart. Note the year: this source puts the reopening at 147 Avenue A in 1966, where Tosches p. 123 says 1967 and Katz & Kott p. 143 says 1968. The same entry also gives the earlier shop as 338 E. 10th St., where both other sources print 383.", "7": "The right page, carrying most of the quote but not its opening. Page 123 begins mid-sentence — its first word is \"Village.\" — so \"Forget about the 'East\" sits at the foot of page 122. The row wants 122-123 as a spread. What this page does carry is worth the visit: the Peace Eye's move from 383 East Tenth Street to 147 Avenue A, \"another storefront, which had just been vacated by The East Village Other\", and the dating of the names themselves — the East Side became the Lower East Side in 1920-1929, and the Lower East Side became the East Village in 1963-1965.", "13": "The same record card as rows 1 and 2, stamped \"Mentioned as: 147 Avenue A\".", "14": "The same entry as row 4, read for its opening clause. The leaf prints \"Kanas City\" — the misspelling is the source's own.", "15": "The exhibition is printed as quoted. The same column dates the arrival at this building: \"By 1968 The Peace Eye moved a few blocks west to 147 Ave. A, where it continued as an important cultural nexus for the neighborhood. That year it featured an exhibition…\" — so on this source's dating the comix show and the move are the same year.", "18": "The same record card as rows 1, 2 and 14."};
+const a = document.getElementById('a'),
+      tbody = document.getElementById('rows'), tbox = document.querySelector('.tablebox');
+
+// ---- the read-along, now in the chart's own lyric cell -------------------
+// Only the current row is split into words, and its original markup is put
+// back when the song moves on, so the chart reads as a chart the rest of the
+// time.
+const CELL = new Map();
+function railOn(tr, n) {
+  if (!tr || !WT || !WT[n]) return;
+  const td = tr.querySelector('td.l');
+  if (!CELL.has(td)) CELL.set(td, td.innerHTML);
+  td.innerHTML = WT[n].w.map(([t, w]) => '<span class="w">' + w + '</span>').join(' ');
+}
+function railOff() {
+  CELL.forEach((html, td) => { td.innerHTML = html; });
+  CELL.clear();
+}
+
+// ---- the chart ------------------------------------------------------------
+[...tbody.rows].forEach(tr => tr.addEventListener('click', () => {
+  const j = +tr.dataset.c;
+  const ks = Object.keys(LINE_CITE).filter(k => (LINE_CITE[k] || []).includes(j))
+                   .map(Number).sort((x, y) => x - y);
+  const i = ks.find(k => WT && WT[k] && WT[k].t > a.currentTime);
+  showScan(j);
+  const k = (i != null ? i : ks[0]);
+  if (WT && k != null && WT[k]) { a.currentTime = WT[k].t; a.play(); }
+}));
+
+// ---- the source page panel ------------------------------------------------
+const scansEl = document.getElementById('scans'), lb = document.getElementById('lb'),
+      lbimg = document.getElementById('lbimg'), lbcap = document.getElementById('lbcap');
+let shownKey = null;
+const srcOf = i => i.d || ('scans/' + i.f);
+const srcLabel = s => s.replace(/^([^.]+)\.\s*/, '<em>$1</em> ');
+
+function showScan(j) {
+  if (j == null || !CITES[j]) return;
+  const src = CITES[j].src;
+  const key = src + '|' + (NO_SCAN[String(j)] ? 'x' : 'o')
+                  + '|' + (NOTE[String(j)] ? 'n' : '-');
+  if (key === shownKey) return;
+  shownKey = key;
+  const info = SCANS[src], blocked = NO_SCAN[String(j)];
+  if (blocked) {
+    // The leaf is on file and worth seeing even when the quoted sentence is not
+    // printed on it -- a full-page plate says plainly why it cannot be.
+    const info0 = SCANS[src];
+    scansEl.innerHTML = (info0 && info0.have
+        ? '<figure class="scan"><button type="button" aria-label="Enlarge">' +
+          '<img src="' + srcOf(info0) + '" alt="' + src + '"></button>' +
+          '<figcaption><strong>Not the leaf this quote is on</strong><br>' +
+          srcLabel(src) + '<br>' + blocked + '</figcaption></figure>'
+        : '<div class="scanmiss"><strong>Not on this leaf</strong>' +
+          srcLabel(src) + '<br><br>' + blocked + '</div>');
+    const btn0 = scansEl.querySelector('button');
+    if (btn0) btn0.addEventListener('click', () => {
+      lbimg.src = srcOf(info0); lbcap.innerHTML = srcLabel(src); lb.hidden = false;
+    });
+    return;
+  }
+  if (info && info.have) {
+    // A note here is not a warning that the leaf is wrong -- the leaf is the
+    // page the citation names and carries the sentence quoted. It says what a
+    // reader should notice on it.
+    const note = NOTE[String(j)];
+    scansEl.innerHTML =
+      '<figure class="scan"><button type="button" aria-label="Enlarge">' +
+      '<img src="' + srcOf(info) + '" alt="' + src + '"></button>' +
+      '<figcaption>' + srcLabel(src) +
+      (note ? '<br><strong>Note</strong><br>' + note : '') +
+      '</figcaption></figure>';
+    scansEl.querySelector('button').addEventListener('click', () => {
+      lbimg.src = srcOf(info); lbcap.innerHTML = srcLabel(src); lb.hidden = false;
+    });
+  } else if (!info) {
+    scansEl.innerHTML = '<div class="scanmiss"><strong>Page not identified</strong>' +
+      srcLabel(src) + '<br><br>The chart cites the work but not the leaf. ' +
+      'A scan is filed under its page number, so this one cannot be placed ' +
+      'until the page is known.</div>';
+  } else {
+    scansEl.innerHTML = '<div class="scanmiss"><strong>No page on file</strong>' +
+      srcLabel(src) + '<br><br>Drop it in as<br><code>scans/' +
+      info.f + '</code></div>';
+  }
+}
+lb.addEventListener('click', e => { if (e.target !== lbimg) lb.hidden = true; });
+document.getElementById('lbx').addEventListener('click', () => lb.hidden = true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.hidden = true; });
+[...tbody.rows].forEach(tr => tr.addEventListener('mouseenter', () => showScan(+tr.dataset.c)));
+
+// ---- follow the track, when there are timings to follow -------------------
+if (WT) {
+  let cur = -1;
+  a.addEventListener('timeupdate', () => {
+    const t = a.currentTime + 0.12;
+    let n = -1;
+    for (let i = 0; i < WT.length; i++) { if (WT[i] && WT[i].t <= t) n = i; else break; }
+    if (n !== cur) {
+      cur = n;
+      railOff();
+      if (n >= 0) {
+        const js = LINE_CITE[n] || [];
+        if (js.length) {
+          [...tbody.rows].forEach(tr => tr.classList.toggle('on', js.includes(+tr.dataset.c)));
+          const hit = [...tbody.rows].find(tr => +tr.dataset.c === js[0]);
+          if (hit) {
+            tbox.scrollTo({ top: hit.offsetTop - tbox.clientHeight / 2, behavior: 'smooth' });
+            railOn(hit, n);
+          }
+          showScan(js[0]);
+        }
+      }
+    }
+    if (n >= 0 && WT[n]) {
+      const row = [...tbody.rows].find(tr => tr.classList.contains('on'));
+      const ws = row ? row.querySelectorAll('td.l .w') : [];
+      WT[n].w.forEach(([wt], k) => {
+        if (!ws[k]) return;
+        ws[k].classList.toggle('sung', wt <= t);
+        ws[k].classList.toggle('now', wt <= t && (!WT[n].w[k+1] || WT[n].w[k+1][0] > t));
+      });
+    }
+  });
+}
+</script>
+</body>
+</html>
