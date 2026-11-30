@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Red Brick Gospel</title>
+<meta name="description" content="288 East 10th Street — Red Brick Gospel, with lyrics and sources">
+<style>
+  :root{--bg:#0b0b0c;--panel:#141416;--fg:#f4f1ea;--dim:#6f6c66;--past:#a8a49c;
+        --accent:#ffb347;--line:#26262a;
+        --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+        --serif:Georgia,"Times New Roman",serif;color-scheme:dark}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans)}
+  main{max-width:1900px;margin:0 auto;
+       padding-block:16px 32px;
+       padding-left:max(16px,env(safe-area-inset-left,0px));
+       padding-right:max(16px,env(safe-area-inset-right,0px))}
+  header{margin-bottom:14px}
+  .titlerow{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  h1{margin:0;font-size:clamp(1.2rem,2.4vw,1.6rem);letter-spacing:.01em;text-wrap:balance}
+  .sub{color:var(--dim);font-size:.95rem}
+  .bar{margin-top:12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+       background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+  audio{flex:1 1 320px;min-width:260px;height:36px}
+  .barnote{color:var(--dim);font-size:.82rem}
+
+  /* The chart takes the stage; the lyric rail runs beside it. */
+  .stage{display:block}
+  .chartwrap{min-width:0}
+  h2{font-size:1rem;margin:0}
+  .charthead{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px}
+  .chartnote{color:var(--dim);font-size:.82rem;margin:0}
+  .tablebox{position:relative;overflow:auto;max-height:var(--ch,72vh);scroll-behavior:smooth;
+            scrollbar-width:thin;scrollbar-color:#333 transparent;
+            border:1px solid var(--line);border-radius:10px}
+  table.chart{border-collapse:collapse;width:100%;min-width:600px;font-size:.88rem;line-height:1.45}
+  .chart th{position:sticky;top:0;z-index:1;background:var(--panel);text-align:left;
+            font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--dim);
+            font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .chart td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--past)}
+  .chart tr:last-child td{border-bottom:0}
+  .chart td.n{color:var(--accent);font-variant-numeric:tabular-nums;width:3em;opacity:.8}
+  .chart td.s{white-space:nowrap;color:var(--dim)}
+  .chart td.l{color:var(--fg);font-weight:600;min-width:190px}
+  .chart td.q{font-family:var(--serif);font-style:italic;color:var(--fg);min-width:200px}
+  .chart td.q.claim{font-family:var(--sans);font-style:normal;color:var(--past)}
+  .chart td.r{min-width:150px;hyphens:auto}
+  .chart td.r em{font-style:italic;color:var(--past)}
+  .chart td.r .buy{display:inline-block;margin:3px 0 0 6px;padding:1px 7px;
+    font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;
+    border:1px solid currentColor;border-radius:999px;text-decoration:none;
+    vertical-align:1px;white-space:nowrap;color:var(--accent);
+    transition:background .12s,color .12s}
+  .chart td.r .buy:hover{background:var(--accent);color:var(--bg)}
+  .chart td.r .buy:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+  .chart tbody tr{cursor:pointer;transition:background .2s}
+  .chart tbody tr:hover{background:rgba(255,255,255,.03)}
+  .chart tbody tr.on{background:rgba(255,179,71,.11);box-shadow:inset 3px 0 0 var(--accent)}
+  .chart tbody tr.on td{color:var(--fg)}
+  .chart tbody tr.on td.l{color:var(--accent)}
+  .chart tr:focus-visible,.ln:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* The source page sits in its own column between the chart and the rail,
+     so a page can be read against the row that cites it without either moving. */
+  .chartgrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,34vw,620px);
+             gap:14px;align-items:start}
+  .scans{height:var(--ch,72vh);background:var(--panel);border:1px solid var(--line);
+         border-radius:10px;padding:10px;display:flex;gap:10px;min-width:0;overflow:hidden}
+  .scanidle{margin:auto;color:var(--dim);font-size:.9rem;text-align:center;max-width:34ch;line-height:1.6}
+  .scanidle code{color:var(--past);font-size:.95em}
+  .scan{flex:1 1 0;min-width:0;margin:0;display:flex;flex-direction:column;gap:6px;
+        animation:scanin .45s ease both}
+  .scan button{flex:1;min-height:0;padding:0;border:0;background:#0a0a0b;border-radius:6px;
+               cursor:zoom-in;overflow:hidden;display:block}
+  .scan img{width:100%;height:100%;object-fit:contain;display:block}
+  .scan figcaption{font-size:.72rem;color:var(--past);line-height:1.35}
+  .scan figcaption em{color:var(--fg)}
+  .scanmiss{margin:auto;text-align:center;color:var(--dim);font-size:.8rem;line-height:1.5;padding:0 6px}
+  .scanmiss strong{display:block;color:var(--past);font-weight:600;margin-bottom:5px}
+  .scanmiss code{color:var(--accent);opacity:.75;font-size:.92em;word-break:break-all}
+  @keyframes scanin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .lb{position:fixed;inset:0;z-index:50;background:rgba(5,5,6,.92);display:flex;
+      flex-direction:column;align-items:center;justify-content:center;gap:10px;
+      padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px))
+              calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+      cursor:zoom-out}
+  .lb[hidden]{display:none}
+  .lb img{max-width:100%;max-height:calc(100% - 70px);object-fit:contain;border-radius:4px}
+  .lbcap{color:var(--past);font-size:.85rem;text-align:center}
+  .lbcap em{color:var(--fg)}
+  .lbx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));
+       right:max(12px,env(safe-area-inset-right,0px));background:var(--panel);color:var(--fg);
+       border:1px solid var(--line);border-radius:6px;padding:6px 12px;font:inherit;
+       font-size:.85rem;cursor:pointer}
+  .lbx:focus-visible,.scan button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .chart td.l .w{transition:color .12s}
+  .chart tr.on td.l{color:rgba(244,241,234,.42)}
+  .chart tr.on td.l .w.sung{color:var(--fg)}
+  .chart tr.on td.l .w.now{color:var(--accent);text-shadow:0 0 14px rgba(255,179,71,.5)}
+  .ref{font-size:.62em;font-weight:600;color:var(--accent);opacity:.6;vertical-align:super;
+       margin-left:3px;font-variant-numeric:tabular-nums}
+  .nosync{color:var(--dim);font-size:.78rem;line-height:1.5;margin:0 0 14px;
+          padding:9px 11px;background:rgba(255,179,71,.07);border:1px solid rgba(255,179,71,.22);
+          border-radius:7px}
+  footer{color:var(--dim);font-size:.85rem;margin-top:28px;text-align:center}
+  @media (max-width:1100px){
+    .chartgrid{grid-template-columns:minmax(0,1fr)}
+    .scans{height:auto;min-height:0}
+    .scan button{height:56vh;flex:none}
+  }
+  @media (max-width:880px){
+    .tablebox{max-height:64vh!important}
+  }
+  @media (prefers-reduced-motion:reduce){.tablebox{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="titlerow">
+      <h1>Red Brick Gospel</h1>
+      <div class="sub">288 East 10th Street</div>
+    </div>
+    <div class="bar">
+      <audio id="a" controls preload="metadata" src="assets/media/score.mp3"></audio>
+      <span class="barnote">1 min 28 s</span>
+    </div>
+  </header>
+  <div class="stage">
+    <section class="chartwrap" aria-labelledby="ch">
+      <div class="charthead">
+        <h2 id="ch">Citation chart</h2>
+        <p class="chartnote">Every line of the song is sourced &mdash; one row per sung line, 18 rows drawing on 9 distinct source pages. The current line reads along in place; tap any row to jump the track to it.</p>
+      </div>
+      <div class="chartgrid">
+        <div class="tablebox">
+          <table class="chart">
+            <thead><tr><th>#</th><th>Lyric</th><th>Supporting quote</th><th>Source</th></tr></thead>
+            <tbody id="rows"><tr data-c="0" tabindex="0"><td class="n">1</td><td class="l">Two-eight-eight East Tenth, where the free spirits breathe</td><td class="q">The impressive 1883 redbrick Gothic Revival building was once an outreach chapel of St. Mark's Church-in-the-Bowery (Episcopal).</td><td class="r">Swacker, Out From Midtown, p. 109</td></tr><tr data-c="1" tabindex="0"><td class="n">2</td><td class="l">Eighteen-eighty-three red brick rising from the leaves</td><td class="q">Was built in 1883.</td><td class="r">Unknown Author, Landmarks Preservation Commission, p. 1</td></tr><tr data-c="2" tabindex="0"><td class="n">3</td><td class="l">Gothic Revival glory, Renaissance dreams in the mortar</td><td class="q">Architecture Style: Gothic-Revival, Renaissance-Revival… Façade Material: Brick, Terra-cotta, Brownstone.</td><td class="r">LPC, Tompkins Square Park, p. 1</td></tr><tr data-c="3" tabindex="0"><td class="n">4</td><td class="l">Renwick laid the corner, Stuyvesant blood gave the order</td><td class="q">In 1881, Rutherford Stuyvesant, a descendant of former Dutch Governor Peter Stuyvesant, constructed the Memorial Chapel of St. Mark's Parish… Designed by one of the foremost architects of the Gothic Revival style.</td><td class="r">Spielvogel, The Landmarks of New York, p. 301</td></tr><tr data-c="4" tabindex="0"><td class="n">5</td><td class="l">Red brick gospel on Avenue A</td><td class="q">Gothic Revival in exuberant red brick and matching terra-cotta.</td><td class="r">AIA, AIA Edition 3, p. 163</td></tr><tr data-c="5" tabindex="0"><td class="n">6</td><td class="l">Saint Marks Memorial — they couldn't make it stay</td><td class="q">In the 1897 Bromleys Atlas, on 155 Avenue A, there is written 'Saint Marks Memorial Chapel.'</td><td class="r">Bromley, 1897 Bromleys Atlas, p. 17<a class="buy" href="https://www.abebooks.com/servlet/SearchResults?kn=Bromley+Atlas+of+the+City+of+New+York+1897" target="_blank" rel="nofollow noopener" title="AbeBooks — the 1897 atlas, scarce — usually only one or two copies listed at a time" onclick="event.stopPropagation()">Buy</a></td></tr><tr data-c="6" tabindex="0"><td class="n">7</td><td class="l">Carpatho-Russian faithful came and claimed the nave</td><td class="q">this building was occupied in 1925 by the newly formed St. Nicholas of Myra Church of the American Carpatho-Russian Orthodox Diocese. It rented the building until 1937 and then bought it.</td><td class="r">Dunlap, From Abyssinian to Zion, p. 234</td></tr><tr data-c="7" tabindex="0"><td class="n">8</td><td class="l">Terra-cotta lion watch over every soul they saved</td><td class="q">A bas-relief lion on the façade testifies to its origins under the patronage of St. Mark.</td><td class="r">Spielvogel, The Landmarks of New York, p. 301</td></tr><tr data-c="8" tabindex="0"><td class="n">9</td><td class="l">Slovak congregation held the walls for a spell</td><td class="q">Holy Trinity Slovak Lutheran Church, which moved here in 1911 from 288 East 10th Street.</td><td class="r">Dunlap, From Abyssinian to Zion, p. 105</td></tr><tr data-c="9" tabindex="0"><td class="n">10</td><td class="l">Holy Trinity passed the torch — they know it well</td><td class="q">the building on this site served the… Holy Trinity Slovak Lutheran Church, which moved here in 1911 from 288 East 10th Street.</td><td class="r">Dunlap, From Abyssinian to Zion, p. 105</td></tr><tr data-c="10" tabindex="0"><td class="n">11</td><td class="l">Nineteen-twenty-five they rented, thirty-seven they bought</td><td class="q">It rented the building until 1937 and then bought it.</td><td class="r">Dunlap, From Abyssinian to Zion, p. 234</td></tr><tr data-c="11" tabindex="0"><td class="n">12</td><td class="l">English and Church Slavonic — every sermon hard-fought</td><td class="q">Services are conducted in English and Church Slavonic.</td><td class="r">Dunlap, From Abyssinian to Zion, p. 234</td></tr><tr data-c="12" tabindex="0"><td class="n">13</td><td class="l">Pointed arch windows, campanile piercing the sky</td><td class="q">Window Detail: Pointed Arched Lintels… Roofline Description: Campanile w/ Peaked Roof.</td><td class="r">LPC, Tompkins Square Park, p. 1</td></tr><tr data-c="13" tabindex="0"><td class="n">14</td><td class="l">A bas-relief lion standing proud and standing high</td><td class="q">A bas-relief lion on the façade testifies to its origins under the patronage of St. Mark.</td><td class="r">Spielvogel, The Landmarks of New York, p. 301</td></tr><tr data-c="14" tabindex="0"><td class="n">15</td><td class="l">Christmas comes in January on this sacred ground</td><td class="q">And Christmas comes in January.</td><td class="r">Dunlap, From Abyssinian to Zion, p. 234</td></tr><tr data-c="15" tabindex="0"><td class="n">16</td><td class="l">Five crystal chandeliers spinning holy light around</td><td class="q">Five crystal chandeliers add glorious light to the renovated sanctuary with iconostasis.</td><td class="r">Cook, Sacred Havens, p. 55</td></tr><tr data-c="16" tabindex="0"><td class="n">17</td><td class="l">Two-eight-eight East Tenth — Manhattan's layered lore</td><td class="q">288 E. 10th St., SW cor. Avenue A. 1883. James Renwick, Jr. and W. H. Russell.</td><td class="r">AIA, AIA Edition 3, p. 163</td></tr><tr data-c="17" tabindex="0"><td class="n">18</td><td class="l">Iconostasis rising — they unlocked a sacred door</td><td class="q">It has a beautiful new iconostasis (icon screen) inside partially separating the sanctuary from the nave.</td><td class="r">Swacker, Out From Midtown, p. 109</td></tr></tbody>
+          </table>
+        </div>
+        <aside class="scans" id="scans" aria-live="polite" aria-label="Source pages">
+          <p class="scanidle">The page behind each citation appears here as the song reaches it.</p>
+        </aside>
+      </div>
+      
+    </section>
+  </div>
+  <footer>&copy; Pinball Publishing</footer>
+  <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Source page">
+    <button class="lbx" id="lbx" type="button" aria-label="Close">Close</button>
+    <img id="lbimg" alt="">
+    <div class="lbcap" id="lbcap"></div>
+  </div>
+</main>
+<script>
+const LYRICS = [{"s": "", "l": "Two-eight-eight East Tenth, where the free spirits breathe"}, {"s": "", "l": "Eighteen-eighty-three red brick rising from the leaves"}, {"s": "", "l": "Gothic Revival glory, Renaissance dreams in the mortar"}, {"s": "", "l": "Renwick laid the corner, Stuyvesant blood gave the order"}, {"s": "", "l": "Red brick gospel on Avenue A"}, {"s": "", "l": "Saint Marks Memorial — they couldn't make it stay"}, {"s": "", "l": "Carpatho-Russian faithful came and claimed the nave"}, {"s": "", "l": "Terra-cotta lion watch over every soul they saved"}, {"s": "", "l": "Slovak congregation held the walls for a spell"}, {"s": "", "l": "Holy Trinity passed the torch — they know it well"}, {"s": "", "l": "Nineteen-twenty-five they rented, thirty-seven they bought"}, {"s": "", "l": "English and Church Slavonic — every sermon hard-fought"}, {"s": "", "l": "Pointed arch windows, campanile piercing the sky"}, {"s": "", "l": "A bas-relief lion standing proud and standing high"}, {"s": "", "l": "Christmas comes in January on this sacred ground"}, {"s": "", "l": "Five crystal chandeliers spinning holy light around"}, {"s": "", "l": "Two-eight-eight East Tenth — Manhattan's layered lore"}, {"s": "", "l": "Iconostasis rising — they unlocked a sacred door"}], CITES = [{"ref": 1, "sec": "", "lyric": "Two-eight-eight East Tenth, where the free spirits breathe", "who": "", "q": "The impressive 1883 redbrick Gothic Revival building was once an outreach chapel of St. Mark's Church-in-the-Bowery (Episcopal).", "src": "Swacker, Out From Midtown, p. 109", "page": true}, {"ref": 2, "sec": "", "lyric": "Eighteen-eighty-three red brick rising from the leaves", "who": "", "q": "Was built in 1883.", "src": "Unknown Author, Landmarks Preservation Commission, p. 1", "page": true}, {"ref": 3, "sec": "", "lyric": "Gothic Revival glory, Renaissance dreams in the mortar", "who": "", "q": "Architecture Style: Gothic-Revival, Renaissance-Revival… Façade Material: Brick, Terra-cotta, Brownstone.", "src": "LPC, Tompkins Square Park, p. 1", "page": true}, {"ref": 4, "sec": "", "lyric": "Renwick laid the corner, Stuyvesant blood gave the order", "who": "", "q": "In 1881, Rutherford Stuyvesant, a descendant of former Dutch Governor Peter Stuyvesant, constructed the Memorial Chapel of St. Mark's Parish… Designed by one of the foremost architects of the Gothic Revival style.", "src": "Spielvogel, The Landmarks of New York, p. 301", "page": true}, {"ref": 5, "sec": "", "lyric": "Red brick gospel on Avenue A", "who": "", "q": "Gothic Revival in exuberant red brick and matching terra-cotta.", "src": "AIA, AIA Edition 3, p. 163", "page": true}, {"ref": 6, "sec": "", "lyric": "Saint Marks Memorial — they couldn't make it stay", "who": "", "q": "In the 1897 Bromleys Atlas, on 155 Avenue A, there is written 'Saint Marks Memorial Chapel.'", "src": "Bromley, 1897 Bromleys Atlas, p. 17", "page": true}, {"ref": 7, "sec": "", "lyric": "Carpatho-Russian faithful came and claimed the nave", "who": "", "q": "this building was occupied in 1925 by the newly formed St. Nicholas of Myra Church of the American Carpatho-Russian Orthodox Diocese. It rented the building until 1937 and then bought it.", "src": "Dunlap, From Abyssinian to Zion, p. 234", "page": true}, {"ref": 8, "sec": "", "lyric": "Terra-cotta lion watch over every soul they saved", "who": "", "q": "A bas-relief lion on the façade testifies to its origins under the patronage of St. Mark.", "src": "Spielvogel, The Landmarks of New York, p. 301", "page": true}, {"ref": 9, "sec": "", "lyric": "Slovak congregation held the walls for a spell", "who": "", "q": "Holy Trinity Slovak Lutheran Church, which moved here in 1911 from 288 East 10th Street.", "src": "Dunlap, From Abyssinian to Zion, p. 105", "page": true}, {"ref": 10, "sec": "", "lyric": "Holy Trinity passed the torch — they know it well", "who": "", "q": "the building on this site served the… Holy Trinity Slovak Lutheran Church, which moved here in 1911 from 288 East 10th Street.", "src": "Dunlap, From Abyssinian to Zion, p. 105", "page": true}, {"ref": 11, "sec": "", "lyric": "Nineteen-twenty-five they rented, thirty-seven they bought", "who": "", "q": "It rented the building until 1937 and then bought it.", "src": "Dunlap, From Abyssinian to Zion, p. 234", "page": true}, {"ref": 12, "sec": "", "lyric": "English and Church Slavonic — every sermon hard-fought", "who": "", "q": "Services are conducted in English and Church Slavonic.", "src": "Dunlap, From Abyssinian to Zion, p. 234", "page": true}, {"ref": 13, "sec": "", "lyric": "Pointed arch windows, campanile piercing the sky", "who": "", "q": "Window Detail: Pointed Arched Lintels… Roofline Description: Campanile w/ Peaked Roof.", "src": "LPC, Tompkins Square Park, p. 1", "page": true}, {"ref": 14, "sec": "", "lyric": "A bas-relief lion standing proud and standing high", "who": "", "q": "A bas-relief lion on the façade testifies to its origins under the patronage of St. Mark.", "src": "Spielvogel, The Landmarks of New York, p. 301", "page": true}, {"ref": 15, "sec": "", "lyric": "Christmas comes in January on this sacred ground", "who": "", "q": "And Christmas comes in January.", "src": "Dunlap, From Abyssinian to Zion, p. 234", "page": true}, {"ref": 16, "sec": "", "lyric": "Five crystal chandeliers spinning holy light around", "who": "", "q": "Five crystal chandeliers add glorious light to the renovated sanctuary with iconostasis.", "src": "Cook, Sacred Havens, p. 55", "page": true}, {"ref": 17, "sec": "", "lyric": "Two-eight-eight East Tenth — Manhattan's layered lore", "who": "", "q": "288 E. 10th St., SW cor. Avenue A. 1883. James Renwick, Jr. and W. H. Russell.", "src": "AIA, AIA Edition 3, p. 163", "page": true}, {"ref": 18, "sec": "", "lyric": "Iconostasis rising — they unlocked a sacred door", "who": "", "q": "It has a beautiful new iconostasis (icon screen) inside partially separating the sanctuary from the nave.", "src": "Swacker, Out From Midtown, p. 109", "page": true}], LINE_CITE = {"0": [0], "1": [1], "2": [2], "3": [3], "4": [4], "5": [5], "6": [6], "7": [7], "8": [8], "9": [9], "10": [10], "11": [11], "12": [12], "13": [13], "14": [14], "15": [15], "16": [16], "17": [17]}, WT = [{"t": 17.5, "w": [[17.5, "Two-eight-eight"], [18.24, "East"], [18.49, "Tenth,"], [18.74, "where"], [19.23, "the"], [19.48, "free"], [19.73, "spirits"], [20.22, "breathe"]]}, {"t": 21.0, "w": [[21.0, "Eighteen-eighty-three"], [22.16, "red"], [22.4, "brick"], [22.63, "rising"], [23.1, "from"], [23.33, "the"], [23.56, "leaves"]]}, {"t": 24.29, "w": [[24.29, "Gothic"], [24.64, "Revival"], [25.16, "glory,"], [25.51, "Renaissance"], [26.21, "dreams"], [26.39, "in"], [26.56, "the"], [26.74, "mortar"]]}, {"t": 27.33, "w": [[27.33, "Renwick"], [27.61, "laid"], [27.75, "the"], [27.89, "corner,"], [28.17, "Stuyvesant"], [28.58, "blood"], [28.72, "gave"], [29.0, "the"], [29.14, "order"]]}, {"t": 29.6, "w": [[29.6, "Red"], [29.85, "brick"], [30.09, "gospel"], [30.58, "on"], [30.83, "Avenue"], [31.56, "A"]]}, {"t": 32.0, "w": [[32.0, "Saint"], [32.25, "Marks"], [32.5, "Memorial"], [33.26, "\u2014"], [33.51, "they"], [33.76, "couldn't"], [34.01, "make"], [34.51, "it"], [34.77, "stay"]]}, {"t": 35.28, "w": [[35.28, "Carpatho-Russian"], [35.85, "faithful"], [36.08, "came"], [36.31, "and"], [36.42, "claimed"], [36.65, "the"], [36.76, "nave"]]}, {"t": 37.14, "w": [[37.14, "Terra-cotta"], [37.84, "lion"], [38.02, "watch"], [38.19, "over"], [38.54, "every"], [39.07, "soul"], [39.24, "they"], [39.42, "saved"]]}, {"t": 40.0, "w": [[40.0, "Slovak"], [40.49, "congregation"], [41.47, "held"], [41.72, "the"], [41.96, "walls"], [42.21, "for"], [42.45, "a"], [42.7, "spell"]]}, {"t": 43.2, "w": [[43.2, "Holy"], [43.52, "Trinity"], [44.01, "passed"], [44.34, "the"], [44.5, "torch"], [44.66, "\u2014"], [44.82, "they"], [44.99, "know"], [45.15, "it"], [45.31, "well"]]}, {"t": 45.67, "w": [[45.67, "Nineteen-twenty-five"], [46.93, "they"], [47.11, "rented,"], [47.47, "thirty-seven"], [48.19, "they"], [48.37, "bought"]]}, {"t": 48.8, "w": [[48.8, "English"], [49.17, "and"], [49.35, "Church"], [49.53, "Slavonic"], [50.08, "\u2014"], [50.27, "every"], [50.82, "sermon"], [51.18, "hard-fought"]]}, {"t": 51.79, "w": [[51.79, "Pointed"], [52.17, "arch"], [52.37, "windows,"], [52.75, "campanile"], [53.52, "piercing"], [53.9, "the"], [54.09, "sky"]]}, {"t": 54.5, "w": [[54.5, "A"], [54.69, "bas-relief"], [55.27, "lion"], [55.46, "standing"], [55.84, "proud"], [56.03, "and"], [56.23, "standing"], [56.61, "high"]]}, {"t": 57.0, "w": [[57.0, "Christmas"], [57.42, "comes"], [57.85, "in"], [58.06, "January"], [58.7, "on"], [58.91, "this"], [59.12, "sacred"], [59.55, "ground"]]}, {"t": 60.0, "w": [[60.0, "Five"], [60.84, "crystal"], [61.68, "chandeliers"], [62.94, "spinning"], [63.78, "holy"], [64.62, "light"], [65.04, "around"]]}, {"t": 67.5, "w": [[67.5, "Two-eight-eight"], [68.44, "East"], [68.76, "Tenth"], [69.07, "\u2014"], [69.39, "Manhattan's"], [70.33, "layered"], [70.96, "lore"]]}, {"t": 71.94, "w": [[71.94, "Iconostasis"], [73.87, "rising"], [74.64, "\u2014"], [75.03, "they"], [75.42, "unlocked"], [76.58, "a"], [76.96, "sacred"], [77.74, "door"]]}], SCANS = {"Swacker, Out From Midtown, p. 109": {"f": "swacker-out-from-midtown-p-109.jpg", "have": true, "d": "assets/media/asset-01.jpg"}, "Unknown Author, Landmarks Preservation Commission, p. 1": {"f": "unknown-author-landmarks-preservation-commission-p-1.jpg", "have": true, "d": "assets/media/asset-02.jpg"}, "LPC, Tompkins Square Park, p. 1": {"f": "lpc-tompkins-square-park-p-1.jpg", "have": true, "d": "assets/media/asset-03.jpg"}, "Spielvogel, The Landmarks of New York, p. 301": {"f": "spielvogel-the-landmarks-of-new-york-p-301.jpg", "have": true, "d": "assets/media/asset-04.jpg"}, "AIA, AIA Edition 3, p. 163": {"f": "aia-aia-edition-3-p-163.jpg", "have": true, "d": "assets/media/asset-05.jpg"}, "Bromley, 1897 Bromleys Atlas, p. 17": {"f": "bromley-1897-bromleys-atlas-p-17.jpg", "have": true, "d": "assets/media/asset-06.jpg"}, "Dunlap, From Abyssinian to Zion, p. 234": {"f": "dunlap-from-abyssinian-to-zion-p-234.jpg", "have": true, "d": "assets/media/asset-07.jpg"}, "Dunlap, From Abyssinian to Zion, p. 105": {"f": "dunlap-from-abyssinian-to-zion-p-105.jpg", "have": true, "d": "assets/media/asset-08.jpg"}, "Cook, Sacred Havens, p. 55": {"f": "cook-sacred-havens-p-55.jpg", "have": true, "d": "assets/media/asset-09.jpg"}}, NO_SCAN = {"3": "Half of this quote is on the leaf and half is not. \"In 1881, Rutherford Stuyvesant, a descendant of former Dutch Governor Peter Stuyvesant, constructed the Memorial Chapel of St. Mark's Parish\" is printed here, word for word, followed by \"to commemorate his deceased wife\". But the column runs off the foot of the page mid-sentence at \"Around 1909, the church changed hands and was\", and \"Designed by one of the foremost architects of the Gothic Revival style\" is nowhere on it — searched by eye and by OCR. That phrase continues on page 302. The row wants 301-302 as a spread.", "5": "A reading, not a quotation: the words beside this line are the index's reading of a lot entry, so the plate shows lot outlines rather than that sentence. The sheet is the right one — printed PLATE 12, it covers East 3rd to East 14th from First Avenue to the river, so Avenue A at East 10th is on it. Note which address the reading is filed under: 155 Avenue A, not 288 East 10th Street. That is this same building seen from its other frontage, not a neighbour — the Spielvogel entry on rows 4, 8 and 14 heads itself \"288 East 10th Street (155-157 Avenue A)\" and settles it. Carried over from the 131, 135 and 147 Avenue A documents, which cite the same sheet.", "7": "The sentence is not on this leaf, and it is not a case of the page running on. Spielvogel p. 301 carries no lion at all — no \"bas-relief\", no \"lion\", confirmed by reading it and by OCR. The sentence quoted here is printed in Dunlap, From Abyssinian to Zion, p. 234, which is on file under rows 7, 11, 12 and 15: \"A bas-relief lion on the facade testifies to its origins under the patronage of St. Mark.\" So this row is attributed to the wrong work. Cook p. 55 describes the same lion in different words — \"High on the facade a red terra-cotta bas-relief holds the symbol of St. Mark, a lion with long, curly mane\" — and is a third possible home for the line.", "13": "As row 8, which quotes the same sentence: it belongs to Dunlap p. 234, not to Spielvogel p. 301. The Spielvogel leaf is shown because the chart names it, not because the sentence is on it."}, NOTE = {"0": "The entry is printed as quoted, under the heading \"St. Nicholas of Myra Church (Orthodox)\" and the address \"288 East 10th Street, at the corner of Avenue A\". The same paragraph is worth reading past the quote: the corner sign gives the official name as St. Nicholas Carpatho-Russian Greek Catholic Church, and the page explains why it can be Orthodox and Catholic, Carpatho-Russian and Greek at once.", "4": "The entry is printed as quoted. It also carries the line this document closes on, two rows further down the chart — the address, the date and both architects — so rows 5 and 17 rest on the same six lines of print.", "6": "All four Dunlap rows in this chart draw on this one page, and it carries every one of them: the occupation in 1925, the renting until 1937 and the purchase, the services in English and Church Slavonic, and Christmas in January. It also prints the bas-relief lion sentence that rows 8 and 14 attribute to Spielvogel — see the note on those rows.", "8": "The quote is printed here exactly. Read what the entry is about, though: the heading is Holy Trinity Slovak Lutheran Church at 332 East 20th Street, and the sentence names 288 East 10th Street only as the address the congregation moved away from in 1911. So this leaf dates the Slovak congregation's departure rather than its tenure.", "9": "As row 9 — the same sentence on the same page, quoted with its lead-in. The building it describes is 332 East 20th Street; 288 East 10th Street is where Holy Trinity came from.", "10": "The same page as rows 7, 12 and 15. This sentence is printed in full.", "11": "The same page again. \"Services are conducted in English and Church Slavonic\" is printed word for word.", "14": "The same page, and the last sentence of the entry: \"And Christmas comes in January.\" The chart quotes it exactly, including the \"And\".", "15": "The chandeliers are printed as quoted. Two differences, neither of them errors in the song: the leaf spells it \"iconostatis\" and glosses it as an altar screen where the chart has \"iconostasis\", and it dates the dedication to April 2000. The same page describes the lion a second way — \"High on the facade a red terra-cotta bas-relief holds the symbol of St. Mark, a lion with long, curly mane\" — and gives the address at its foot as 288 East 10th Street (at Avenue A).", "16": "The closing line rests on the entry's own first line, printed exactly: the address, the corner, the date 1883 and both architects. It is the plainest statement in the chart that 288 East 10th Street and the Avenue A frontage are one building.", "17": "The same page as row 1, and the iconostasis sentence is printed on it word for word.", "1": "A record card from the index rather than a source page, and it is stamped “Mentioned as: 155 Avenue A” — the avenue address, not the street one. Its companion card on rows 3 and 13 is stamped “288 East 10th Street”. Two cards, one building, filed under each of its two frontages, which is as plain a confirmation of the dual address as this document has. Note also that the card dates the building 1883 flat, where Spielvogel on rows 4, 8 and 14 gives 1882-83.", "2": "The card carries both halves of this quote. It also carries what the chart leaves out, and it is worth seeing: Base Color Bittersweet Shimmer 212 128 109, Façade Color Coral Red 228 128 114, a stone plinth, running bond brickwork and a belt course. The card is stamped “Mentioned as: 288 East 10th Street”, where the companion card on row 2 is stamped 155 Avenue A.", "12": "The same card as row 3, read for its window and roofline fields. Both are printed on it, with a little more than the chart quotes: the window detail reads “Segmental/, Pointed Arched Lintels, Stone Sills, Window Panes: [1/1]”, and the roofline “Campanile w/, Peaked Roof, Dormers, Chimneys”. The song takes the campanile and the peaked roof and leaves the dormers and chimneys."};
+const a = document.getElementById('a'),
+      tbody = document.getElementById('rows'), tbox = document.querySelector('.tablebox');
+
+// ---- the read-along, now in the chart's own lyric cell -------------------
+// Only the current row is split into words, and its original markup is put
+// back when the song moves on, so the chart reads as a chart the rest of the
+// time.
+const CELL = new Map();
+function railOn(tr, n) {
+  if (!tr || !WT || !WT[n]) return;
+  const td = tr.querySelector('td.l');
+  if (!CELL.has(td)) CELL.set(td, td.innerHTML);
+  td.innerHTML = WT[n].w.map(([t, w]) => '<span class="w">' + w + '</span>').join(' ');
+}
+function railOff() {
+  CELL.forEach((html, td) => { td.innerHTML = html; });
+  CELL.clear();
+}
+
+// ---- the chart ------------------------------------------------------------
+[...tbody.rows].forEach(tr => tr.addEventListener('click', () => {
+  const j = +tr.dataset.c;
+  const ks = Object.keys(LINE_CITE).filter(k => (LINE_CITE[k] || []).includes(j))
+                   .map(Number).sort((x, y) => x - y);
+  const i = ks.find(k => WT && WT[k] && WT[k].t > a.currentTime);
+  showScan(j);
+  const k = (i != null ? i : ks[0]);
+  if (WT && k != null && WT[k]) { a.currentTime = WT[k].t; a.play(); }
+}));
+
+// ---- the source page panel ------------------------------------------------
+const scansEl = document.getElementById('scans'), lb = document.getElementById('lb'),
+      lbimg = document.getElementById('lbimg'), lbcap = document.getElementById('lbcap');
+let shownKey = null;
+const srcOf = i => i.d || ('scans/' + i.f);
+const srcLabel = s => s.replace(/^([^.]+)\.\s*/, '<em>$1</em> ');
+
+function showScan(j) {
+  if (j == null || !CITES[j]) return;
+  const src = CITES[j].src;
+  const key = src + '|' + (NO_SCAN[String(j)] ? 'x' : 'o')
+                  + '|' + (NOTE[String(j)] ? 'n' : '-');
+  if (key === shownKey) return;
+  shownKey = key;
+  const info = SCANS[src], blocked = NO_SCAN[String(j)];
+  if (blocked) {
+    // The leaf is on file and worth seeing even when the quoted sentence is not
+    // printed on it -- a full-page plate says plainly why it cannot be.
+    const info0 = SCANS[src];
+    scansEl.innerHTML = (info0 && info0.have
+        ? '<figure class="scan"><button type="button" aria-label="Enlarge">' +
+          '<img src="' + srcOf(info0) + '" alt="' + src + '"></button>' +
+          '<figcaption><strong>Not the leaf this quote is on</strong><br>' +
+          srcLabel(src) + '<br>' + blocked + '</figcaption></figure>'
+        : '<div class="scanmiss"><strong>Not on this leaf</strong>' +
+          srcLabel(src) + '<br><br>' + blocked + '</div>');
+    const btn0 = scansEl.querySelector('button');
+    if (btn0) btn0.addEventListener('click', () => {
+      lbimg.src = srcOf(info0); lbcap.innerHTML = srcLabel(src); lb.hidden = false;
+    });
+    return;
+  }
+  if (info && info.have) {
+    // A note here is not a warning that the leaf is wrong -- the leaf is the
+    // page the citation names and carries the sentence quoted. It says what a
+    // reader should notice on it.
+    const note = NOTE[String(j)];
+    scansEl.innerHTML =
+      '<figure class="scan"><button type="button" aria-label="Enlarge">' +
+      '<img src="' + srcOf(info) + '" alt="' + src + '"></button>' +
+      '<figcaption>' + srcLabel(src) +
+      (note ? '<br><strong>Note</strong><br>' + note : '') +
+      '</figcaption></figure>';
+    scansEl.querySelector('button').addEventListener('click', () => {
+      lbimg.src = srcOf(info); lbcap.innerHTML = srcLabel(src); lb.hidden = false;
+    });
+  } else if (!info) {
+    scansEl.innerHTML = '<div class="scanmiss"><strong>Page not identified</strong>' +
+      srcLabel(src) + '<br><br>The chart cites the work but not the leaf. ' +
+      'A scan is filed under its page number, so this one cannot be placed ' +
+      'until the page is known.</div>';
+  } else {
+    scansEl.innerHTML = '<div class="scanmiss"><strong>No page on file</strong>' +
+      srcLabel(src) + '<br><br>Drop it in as<br><code>scans/' +
+      info.f + '</code></div>';
+  }
+}
+lb.addEventListener('click', e => { if (e.target !== lbimg) lb.hidden = true; });
+document.getElementById('lbx').addEventListener('click', () => lb.hidden = true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.hidden = true; });
+[...tbody.rows].forEach(tr => tr.addEventListener('mouseenter', () => showScan(+tr.dataset.c)));
+
+// ---- follow the track, when there are timings to follow -------------------
+if (WT) {
+  let cur = -1;
+  a.addEventListener('timeupdate', () => {
+    const t = a.currentTime + 0.12;
+    let n = -1;
+    for (let i = 0; i < WT.length; i++) { if (WT[i] && WT[i].t <= t) n = i; else break; }
+    if (n !== cur) {
+      cur = n;
+      railOff();
+      if (n >= 0) {
+        const js = LINE_CITE[n] || [];
+        if (js.length) {
+          [...tbody.rows].forEach(tr => tr.classList.toggle('on', js.includes(+tr.dataset.c)));
+          const hit = [...tbody.rows].find(tr => +tr.dataset.c === js[0]);
+          if (hit) {
+            tbox.scrollTo({ top: hit.offsetTop - tbox.clientHeight / 2, behavior: 'smooth' });
+            railOn(hit, n);
+          }
+          showScan(js[0]);
+        }
+      }
+    }
+    if (n >= 0 && WT[n]) {
+      const row = [...tbody.rows].find(tr => tr.classList.contains('on'));
+      const ws = row ? row.querySelectorAll('td.l .w') : [];
+      WT[n].w.forEach(([wt], k) => {
+        if (!ws[k]) return;
+        ws[k].classList.toggle('sung', wt <= t);
+        ws[k].classList.toggle('now', wt <= t && (!WT[n].w[k+1] || WT[n].w[k+1][0] > t));
+      });
+    }
+  });
+}
+</script>
+</body>
+</html>
