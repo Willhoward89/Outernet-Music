@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cooper Union — Outernet Music Catalogue</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin:0; background:#eceade; color:#1b1b1b; padding:30px 16px 80px;
+         font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,sans-serif; }
+  .wrap { max-width:1000px; margin:0 auto; background:#fbf9f0; padding:40px 44px 50px;
+          border-radius:8px; box-shadow:0 2px 26px rgba(0,0,0,.08); }
+  h1 { font:700 30px/1.2 Georgia,"Iowan Old Style",serif; margin:0 0 4px; color:#1d1a12;
+       letter-spacing:-.01em; }
+  .standfirst { font:italic 16px/1.6 Georgia,serif; color:#5b5747; margin:0 0 26px; max-width:72ch; }
+  .counts { display:flex; flex-wrap:wrap; gap:0; margin:0 0 30px; border:1px solid #e2ddc8;
+            border-radius:7px; overflow:hidden; background:#f6f2e2; }
+  .counts div { flex:1 1 140px; padding:13px 16px; border-right:1px solid #e8e2cd; }
+  .counts div:last-child { border-right:0; }
+  .counts b { display:block; font:700 23px/1.1 Georgia,serif; color:#8a5a3c; }
+  .counts span { font-size:11.5px; color:#7d7760; letter-spacing:.03em; }
+  .note { color:#5f5a49; background:#f6f1ec; border-left:3px solid #a4785c; padding:13px 16px;
+          border-radius:0 5px 5px 0; margin:0 0 26px; max-width:76ch; font-size:13.5px;
+          line-height:1.62; }
+  .note b { color:#3b3524; }
+  .plate { display:flex; align-items:baseline; gap:11px; margin:34px 0 4px;
+           border-bottom:1px solid #e3dcc6; padding-bottom:6px; }
+  .plate h2 { font:700 12px/1.4 -apple-system,sans-serif; letter-spacing:.09em;
+              text-transform:uppercase; color:#8a5a3c; margin:0; }
+  .plate .n { font-size:11px; color:#aaa; }
+
+  /* one block per building, its documents nested beneath it */
+  .snote { font:italic 13px/1.55 Georgia,serif; color:#8a8575; margin:8px 0 2px; }
+  .bldg { padding:12px 0 4px; border-bottom:1px solid #efeade; }
+  .bldg:last-child { border-bottom:0; }
+  .bhead { display:flex; flex-wrap:wrap; align-items:baseline; gap:10px; margin:0 0 3px; }
+  .bnum { font:700 15px/1.3 Georgia,serif; color:#1d1a12; }
+  .bname { font:italic 13.5px/1.4 Georgia,serif; color:#7d7760; }
+  .bcount { font-size:10.5px; color:#b3ae9c; margin-left:auto; white-space:nowrap; }
+  ul.docs { list-style:none; margin:4px 0 0; padding:0 0 0 2px; }
+  ul.docs li { display:flex; flex-wrap:wrap; align-items:baseline; gap:9px;
+               padding:5px 0 5px 11px; border-left:2px solid #e3dcc6; }
+  ul.docs li.k-export { border-left-color:#c0a06a; }
+  ul.docs li.k-prose { border-left-color:#8dbac8; }
+  ul.docs li.k-chart { border-left-color:#6f8a66; }
+  ul.docs a { color:#1d3f66; text-decoration:none; font-size:14.5px; flex:0 1 auto; }
+  ul.docs a:hover { text-decoration:underline; }
+  .dsub { font-size:12.5px; color:#8a8575; flex:1 1 16ch; min-width:0; }
+  .dsub.nosub { font-style:italic; color:#c0bba8; }
+  .tag { font-size:10px; letter-spacing:.06em; text-transform:uppercase; padding:2px 7px;
+         border-radius:999px; border:1px solid #ddd6bd; color:#7d7760; white-space:nowrap; }
+  .t-export { background:#f8f2e4; border-color:#c0a06a; color:#7a6234; }
+  .t-prose { background:#e8f0f3; border-color:#8dbac8; color:#3d6273; }
+  .t-chart { background:#eef3ec; border-color:#6f8a66; color:#44603c; }
+  .mute { font-size:10.5px; color:#b3ae9c; white-space:nowrap; }
+  .size { font-size:10.5px; color:#b3ae9c; min-width:7ch; text-align:right; }
+  .size.heavy { color:#a8605f; font-weight:600; }
+  dl.anom { margin:0; }
+  dl.anom dt { font-weight:600; color:#3b3524; margin-top:16px; font-size:14px; }
+  dl.anom dd { margin:4px 0 0; color:#5f5a49; font-size:13.5px; line-height:1.62; max-width:78ch; }
+  dl.anom code { font:12px ui-monospace,Menlo,monospace; background:#f3f1e4; padding:1px 4px;
+                 border-radius:3px; color:#5c5742; }
+  .foot { margin-top:40px; border-top:1px solid #e3dcc6; padding-top:16px; font-size:12.5px;
+          color:#8a8575; }
+  @media (max-width:700px) { body{padding:14px 10px 40px;} .wrap{padding:26px 18px 34px;}
+    .size,.bcount{display:none;} .dsub{flex-basis:100%;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Cooper Union</h1>
+<p class="standfirst">Everything the Outernet Music archive holds for Cooper Square and the
+blocks around it: 63 documents across 54 addresses on 16 streets, from the
+Foundation Building to the far side of Tompkins Square. Checked against the live site on 7 December 2026
+&mdash; every link below answers. Three more live in this folder and are not listed, because they
+are in Sag Harbor.</p>
+
+<div class="counts">
+  <div><b>63</b><span>documents, all live</span></div>
+  <div><b>54</b><span>addresses</span></div>
+  <div><b>16</b><span>streets</span></div>
+  <div><b>3</b><span>carry a citation chart</span></div>
+  <div><b>286.1 MB</b><span>the collection, all told</span></div>
+</div>
+
+<p class="note"><b>This is the deepest collection in the archive and the least rebuilt.</b>
+32 of the 63 are songs on light pages, a few dozen kilobytes each, and 3
+carry a citation chart that follows the recording &mdash; 415 KB for all three. The
+remaining 13 Google&nbsp;Docs exports and 15 prose deep dives have their audio and
+their scans base64&rsquo;d into the HTML, and <b>those come to 284.8 MB of the
+collection&rsquo;s 286.1 MB</b>. One page is 24.5 MB on its own. Sizes are marked on every line
+below, exact rather than estimated, and anything over a megabyte is set in red.</p>
+
+<section><div class="plate"><h2>Cooper Square</h2><span class="n">16 addresses, 17 documents</span></div><div class="bldg"><div class="bhead"><span class="bnum">Cooper Square</span></div><ul class="docs"><li class="k-export"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/cooper-triangle-enthroned-on-the-triangle/" target="_blank" rel="noopener">Cooper Triangle</a><span class="tag t-export">export</span><span class="size heavy">4.8 MB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">1 Cooper Square</span></div><ul class="docs"><li class="k-chart"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/1-cooper-square-morgens-of-the-valley/" target="_blank" rel="noopener">Morgens of the Valley</a><span class="tag t-chart">chart</span><span class="size">75 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">2 Cooper Square</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/2-cooper-square-store-under/" target="_blank" rel="noopener">Store Under</a><span class="size">28 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">16 Cooper Square</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/16-cooper-square-seven-stories-one-ground/" target="_blank" rel="noopener">Seven Stories, One Ground</a><span class="size">27 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">25 Cooper Square</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/25-cooper-square-twenty-five-stories-fritted/" target="_blank" rel="noopener">Twenty-Five Stories, Fritted</a><span class="size">29 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">27 Cooper Square</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/27-cooper-square-seven-strata-one-cooper/" target="_blank" rel="noopener">Seven Strata, One Cooper</a><span class="size">23 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">30 Cooper Square</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/30-cooper-square-iron-let-through-the-grid/" target="_blank" rel="noopener">Iron Let Through the Grid</a><span class="size">30 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">32 Cooper Square</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/32-cooper-square-thirty-two-cooper-square-paresis-blues/" target="_blank" rel="noopener">Paresis Blues</a><span class="size">34 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">34 Cooper Square</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/34-cooper-square-seven-story-brick/" target="_blank" rel="noopener">Seven Story Brick</a><span class="size">25 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">35 Cooper Square</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/35-cooper-square-strata-on-the-bowery-edge/" target="_blank" rel="noopener">Strata on the Bowery Edge</a><span class="size">27 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">38 Cooper Square</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/38-cooper-square-strata-thirty-eight-cooper-square/" target="_blank" rel="noopener">Strata</a><span class="size">22 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">41 Cooper Square</span></div><ul class="docs"><li class="k-export"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/41-cooper-square-iron-and-pixel/" target="_blank" rel="noopener">Iron and Pixel</a><span class="tag t-export">export</span><span class="size heavy">3.2 MB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">56–62 Cooper Square</span></div><ul class="docs"><li class="k-export"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/56-62-cooper-square-cooper-square-cornerstone/" target="_blank" rel="noopener">Cooper Square Cornerstone</a><span class="tag t-export">export</span><span class="size heavy">5.6 MB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">61 Cooper Square</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/61-cooper-square-marble-on-iron/" target="_blank" rel="noopener">Marble on Iron</a><span class="size">24 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">63 Cooper Square</span><span class="bcount">2 documents, 50 KB between them</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/63-cooper-square-six-story-neighbor/" target="_blank" rel="noopener">Six-Story Neighbor</a><span class="size">25 KB</span></li>
+<li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/63-cooper-square-six-story-neighbor%202/" target="_blank" rel="noopener">Six-Story Neighbor</a><span class="size">25 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">71 Cooper Square</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/71-cooper-square-cornerstone-at-seventy-one/" target="_blank" rel="noopener">Cornerstone at Seventy-One</a><span class="size">27 KB</span></li></ul></div></section>
+<section><div class="plate"><h2>Astor Place</h2><span class="n">2 addresses</span></div><div class="bldg"><div class="bhead"><span class="bnum">21 Astor Place</span></div><ul class="docs"><li class="k-export"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/21-astor-place-clinton-hall-fire/" target="_blank" rel="noopener">Clinton Hall Fire</a><span class="tag t-export">export</span><span class="size heavy">11.4 MB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">51 Astor Place</span></div><ul class="docs"><li class="k-export"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/51-astor-place-bible-house-bones/" target="_blank" rel="noopener">Bible House Bones</a><span class="tag t-export">export</span><span class="size heavy">4.3 MB</span></li></ul></div></section>
+<section><div class="plate"><h2>East 7th Street</h2><span class="n">4 addresses, 7 documents</span></div><div class="bldg"><div class="bhead"><span class="bnum">7 East 7th Street</span><span class="bcount">4 documents, 19.2 MB between them</span></div><ul class="docs"><li class="k-export"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/7-east-7th-street-iron-bones-at-cooper-square/" target="_blank" rel="noopener">Iron Bones at Cooper Square</a><span class="tag t-export">export</span><span class="size heavy">5.0 MB</span></li>
+<li class="k-export"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/7-east-7th-street-iron-rail-psalm/" target="_blank" rel="noopener">Iron Rail Psalm</a><span class="tag t-export">export</span><span class="size heavy">4.0 MB</span></li>
+<li class="k-export"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/7-east-7th-street-the-cooper-union-groove/" target="_blank" rel="noopener">The Cooper Union Groove</a><span class="tag t-export">export</span><span class="size heavy">6.5 MB</span></li>
+<li class="k-export"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/rondo-form-7-east-7th-street-right-makes-might/" target="_blank" rel="noopener">Right Makes Might</a><span class="tag t-export">export</span><span class="size heavy">3.8 MB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">11 East 7th Street</span></div><ul class="docs"><li class="k-chart"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/11-east-7th-street-pysanky/" target="_blank" rel="noopener">Pysanky</a><span class="tag t-chart">chart</span><span class="size">161 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">15 East 7th Street</span></div><ul class="docs"><li class="k-chart"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/15-east-7th-street-be-good-or-be-gone/" target="_blank" rel="noopener">Be Good or Be Gone</a><span class="tag t-chart">chart</span><span class="size">179 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">24 East 7th Street</span></div><ul class="docs"><li class="k-prose"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/24-east-7th-street-pantocrator-on-the-seventh-street-lot/" target="_blank" rel="noopener">Pantocrator on the Seventh Street Lot</a><span class="tag t-prose">deep dive</span><span class="size heavy">20.1 MB</span></li></ul></div></section>
+<section><div class="plate"><h2>Taras Shevchenko Place</h2><span class="n">2 addresses</span></div><div class="bldg"><div class="bhead"><span class="bnum">2 Taras Shevchenko Place</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/2-taras-shevchenko-place-nine-to-zero-to-one/" target="_blank" rel="noopener">Nine to Zero to One</a><span class="size">23 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">6 Taras Shevchenko Place</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/6-taras-shevchenko-place-onion-domes-over-hall-place/" target="_blank" rel="noopener">Onion Domes over Hall Place</a><span class="size">24 KB</span></li></ul></div></section>
+<section><div class="plate"><h2>Stuyvesant Street</h2><span class="n">1 address</span></div><div class="bldg"><div class="bhead"><span class="bnum">28 Stuyvesant Street</span></div><ul class="docs"><li class="k-prose"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/28-stuyvesant-street-the-barney-stratum/" target="_blank" rel="noopener">The Barney Stratum</a><span class="tag t-prose">deep dive</span><span class="size heavy">21.6 MB</span></li></ul></div></section>
+<section><div class="plate"><h2>Saint Marks Place</h2><span class="n">1 address</span></div><div class="bldg"><div class="bhead"><span class="bnum">4 Saint Marks Place</span></div><ul class="docs"><li class="k-prose"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/4-saint-marks-place-stoop-worn-blue/" target="_blank" rel="noopener">Stoop Worn Blue</a><span class="tag t-prose">deep dive</span><span class="size heavy">18.7 MB</span></li></ul></div></section>
+<section><div class="plate"><h2>Third Avenue</h2><span class="n">3 addresses</span></div><div class="bldg"><div class="bhead"><span class="bnum">23 Third Avenue</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/23-third-avenue-sand-on-the-barroom-floor/" target="_blank" rel="noopener">Sand on the Barroom Floor</a><span class="size">21 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">29 Third Avenue</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/29-third-avenue-iron-spot-ground/" target="_blank" rel="noopener">Iron-Spot Ground</a><span class="size">32 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">67 Third Avenue</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/67-third-avenue-stratum-and-store/" target="_blank" rel="noopener">Stratum &amp; Store</a><span class="size">35 KB</span></li></ul></div></section>
+<section><div class="plate"><h2>Second Avenue</h2><span class="n">5 addresses, 6 documents</span></div><div class="bldg"><div class="bhead"><span class="bnum">162 Second Avenue</span></div><ul class="docs"><li class="k-prose"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/162-second-avenue-ground-beneath-the-bowery/" target="_blank" rel="noopener">Ground Beneath the Bowery</a><span class="tag t-prose">deep dive</span><span class="size heavy">8.2 MB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">170 Second Avenue</span><span class="bcount">2 documents, 17.2 MB between them</span></div><ul class="docs"><li class="k-prose"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/170-second-avenue-chocolate-on-the-marble/" target="_blank" rel="noopener">Chocolate on the Marble</a><span class="tag t-prose">deep dive</span><span class="size heavy">7.2 MB</span></li>
+<li class="k-prose"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/170-second-avenue-chocolate-on-the-marble-part-2/" target="_blank" rel="noopener">Chocolate on the Marble, Part 2</a><span class="tag t-prose">deep dive</span><span class="size heavy">10.0 MB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">175 Second Avenue</span></div><ul class="docs"><li class="k-prose"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/175-second-avenue/" target="_blank" rel="noopener">175 Second Avenue</a><span class="tag t-prose">deep dive</span><span class="size heavy">5.6 MB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">181 Second Avenue</span></div><ul class="docs"><li class="k-prose"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/181-second-avenue/" target="_blank" rel="noopener">181 Second Avenue</a><span class="tag t-prose">deep dive</span><span class="size heavy">13.2 MB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">188 Second Avenue</span></div><ul class="docs"><li class="k-prose"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/188-second-avenue-southeast-corner-188/" target="_blank" rel="noopener">Southeast Corner</a><span class="tag t-prose">deep dive</span><span class="size heavy">19.0 MB</span></li></ul></div></section>
+<section><div class="plate"><h2>First Avenue</h2><span class="n">1 address</span></div><div class="bldg"><div class="bhead"><span class="bnum">179 First Avenue</span></div><ul class="docs"><li class="k-prose"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/179-first-avenue-measured-from-the-cornerstone/" target="_blank" rel="noopener">Measured from the Cornerstone</a><span class="tag t-prose">deep dive</span><span class="size heavy">24.5 MB</span></li></ul></div></section>
+<section><div class="plate"><h2>Avenue A</h2><span class="n">1 address, 2 documents</span></div><div class="bldg"><div class="bhead"><span class="bnum">144 Avenue A</span><span class="bcount">2 documents, 7.0 MB between them</span></div><ul class="docs"><li class="k-prose"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/144-avenue-a/" target="_blank" rel="noopener">144 Avenue A</a><span class="tag t-prose">deep dive</span><span class="size heavy">6.9 MB</span></li>
+<li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/144-avenue-a-sixteen-blessed-acres/" target="_blank" rel="noopener">Sixteen Blessed Acres</a><span class="size">31 KB</span></li></ul></div></section>
+<section><div class="plate"><h2>Lafayette Street</h2><span class="n">3 addresses</span></div><div class="bldg"><div class="bhead"><span class="bnum">393 Lafayette Street</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/393-lafayette-street-forty-inch-reveal/" target="_blank" rel="noopener">Forty-Inch Reveal</a><span class="size">37 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">425 Lafayette Street</span></div><ul class="docs"><li class="k-export"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/425-lafayette-street-four-twenty-five/" target="_blank" rel="noopener">Four Twenty Five</a><span class="tag t-export">export</span><span class="size heavy">5.7 MB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">445 Lafayette Street</span></div><ul class="docs"><li class="k-export"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/445-lafayette-street-four-forty-five-lafayette/" target="_blank" rel="noopener">Four Forty Five Lafayette</a><span class="tag t-export">export</span><span class="size heavy">4.8 MB</span></li></ul></div></section>
+<section><div class="plate"><h2>Broadway</h2><span class="n">6 addresses, 8 documents</span></div><div class="bldg"><div class="bhead"><span class="bnum">726 Broadway</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/726-broadway-seven-twenty-six-the-scent-of-church/" target="_blank" rel="noopener">Seven-Twenty-Six (The Scent of Church)</a><span class="size">33 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">752 Broadway</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/752-broadway-corner-lot-eighth-and-broadway-the-potter-seam/" target="_blank" rel="noopener">Corner Lot, Eighth and Broadway</a><span class="size">25 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">770 Broadway</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/770-broadway-holdout-on-broadway/" target="_blank" rel="noopener">Holdout on Broadway</a><span class="size">25 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">772 Broadway</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/772-broadway-iron-palace-burns/" target="_blank" rel="noopener">Iron Palace Burns</a><span class="size">41 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">788 Broadway</span><span class="bcount">2 documents, 9.3 MB between them</span></div><ul class="docs"><li class="k-export"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/788-broadway-marble-cut-by-convicts/" target="_blank" rel="noopener">Marble Cut by Convicts</a><span class="tag t-export">export</span><span class="size heavy">5.6 MB</span></li>
+<li class="k-export"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/788-broadway-marble-spire/" target="_blank" rel="noopener">Marble Spire</a><span class="tag t-export">export</span><span class="size heavy">3.7 MB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">800 Broadway</span><span class="bcount">2 documents, 34.1 MB between them</span></div><ul class="docs"><li class="k-prose"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/800-broadway-walk-the-years-down/" target="_blank" rel="noopener">Walk the Years Down</a><span class="tag t-prose">deep dive</span><span class="size heavy">16.0 MB</span></li>
+<li class="k-prose"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/800-broadway-walk-the-years-down-three-part-suite/" target="_blank" rel="noopener">Walk the Years Down, Three-Part Suite</a><span class="tag t-prose">deep dive</span><span class="size heavy">18.1 MB</span></li></ul></div></section>
+<section><div class="plate"><h2>East 4th Street</h2><span class="n">3 addresses, 4 documents</span></div><div class="bldg"><div class="bhead"><span class="bnum">29 East 4th Street</span><span class="bcount">2 documents, 66 KB between them</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/29-east-4th-street-always-as-papa-wanted-it/" target="_blank" rel="noopener">Always As Papa Wanted It</a><span class="size">36 KB</span></li>
+<li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/29-east-4th-street-amber-fly-east-fourth/" target="_blank" rel="noopener">Amber Fly, East Fourth</a><span class="size">30 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">35 East 4th Street</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/35-east-4th-street-slate-roof-to-oil-stain/" target="_blank" rel="noopener">Slate-Roof to Oil Stain</a><span class="size">18 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">37 East 4th Street</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/37-east-4th-street-ionic-line-east-fourth/" target="_blank" rel="noopener">Ionic Line, East Fourth</a><span class="size">34 KB</span></li></ul></div></section>
+<section><div class="plate"><h2>East 9th Street</h2><span class="n">3 addresses</span></div><div class="bldg"><div class="bhead"><span class="bnum">30 East 9th Street</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/30-east-9th-street-coped-roof-to-cornice/" target="_blank" rel="noopener">Coped Roof to Cornice</a><span class="size">23 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">40 East 9th Street</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/40-east-9th-street-twelve-stories-of-tan-brick/" target="_blank" rel="noopener">Twelve Stories of Tan Brick</a><span class="size">24 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">60 East 9th Street</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/60-east-9th-street-always-the-same-lot/" target="_blank" rel="noopener">Always The Same Lot</a><span class="size">27 KB</span></li></ul></div></section>
+<section><div class="plate"><h2>East 10th Street</h2><span class="n">1 address</span></div><div class="bldg"><div class="bhead"><span class="bnum">331 East 10th Street</span></div><ul class="docs"><li class="k-song"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/331-east-10th-street-stagger-stone-egg-and-dart/" target="_blank" rel="noopener">Stagger Stone, Egg and Dart</a><span class="size">24 KB</span></li></ul></div></section>
+<section><div class="plate"><h2>East 12th Street</h2><span class="n">1 address</span></div><div class="bldg"><div class="bhead"><span class="bnum">302 East 12th Street</span></div><ul class="docs"><li class="k-prose"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/302-east-12th-street-wax-mountain-range/" target="_blank" rel="noopener">Wax Mountain Range</a><span class="tag t-prose">deep dive</span><span class="size heavy">20.2 MB</span></li></ul></div></section>
+<section><div class="plate"><h2>Unplaced</h2><span class="n">1 address</span></div><div class="bldg"><div class="bhead"><span class="bnum">Unplaced</span></div><ul class="docs"><li class="k-prose"><a href="https://willhoward89.github.io/Outernet-Music/cooper-union/four-hundred-thousand-deep/" target="_blank" rel="noopener">Four Hundred Thousand Deep</a><span class="tag t-prose">deep dive</span><span class="size heavy">7.0 MB</span></li></ul></div></section>
+
+<section><div class="plate"><h2>Discrepancies in the Record</h2></div>
+<p class="note">What building this catalogue turned up. None of it is urgent; all of it is the kind
+of thing that is easier to fix now than to explain later.</p>
+<dl class="anom">
+<div><dt>Three Sag Harbor addresses are filed under Cooper Union.</dt>
+<dd><code>15-church-street-smoke-on-the-harbor</code>, <code>201-main-street-dome-of-whispers</code> and <code>44-union-street-old-whalers-church</code> are the Watchcase Factory, the John Jermain Library and the Old Whalers&rsquo; Church &mdash; a hundred miles east, on Long Island. They are live, they are in this folder, and they are not in the list above, because they are not Cooper Union. Between them they carry 21.3 MB.</dd></div>
+<div><dt>One Cooper Square address is filed under Sag Harbor.</dt>
+<dd><code>sag-harbor/41-cooper-square-iron-and-pixel</code> is the Foundation Building, and it is the same song as <code>cooper-union/41-cooper-square-iron-and-pixel</code>, which is listed above. The Sag Harbor copy can be retired without losing anything.</dd></div>
+<div><dt>One folder name contains a space.</dt>
+<dd><code>63-cooper-square-six-story-neighbor 2</code> is served, and it works, but the space has to be percent-encoded in every link to it. It is byte-for-byte the same size as <code>63-cooper-square-six-story-neighbor</code> and carries the same title, so it reads as a duplicate rather than a second take.</dd></div>
+<div><dt>Eleven pages have no readable title.</dt>
+<dd>11 of the 63 listed above return an empty <code>&lt;title&gt;</code> within the first 90&nbsp;KB &mdash; the tag sits somewhere past the base64 audio. Their names here are taken from the folder slug instead, which is the only field all 63 fill in. Two more read <i>21 Astor Place_ _Clinton Hall Fire</i>, with a literal underscore where a separator belongs.</dd></div>
+<div><dt>The collection is three generations deep and the newest is a rounding error.</dt>
+<dd>Three pages carry a citation chart that follows the recording and come to 415 KB between them. Thirty-two are songs served as light pages. Sixteen are Google&nbsp;Docs exports with the audio base64&rsquo;d inside, and fifteen are prose deep dives with their images inlined the same way. <b>Those thirty-one come to 284.8 MB of the collection&rsquo;s 286.1 MB.</b></dd></div>
+<div><dt>The heaviest page is 24.5 MB.</dt>
+<dd><code>179-first-avenue-measured-from-the-cornerstone</code> is a prose deep dive with its scans inlined. Four more clear 19&nbsp;MB. At these weights a reader on a phone pays for the whole document before the first paragraph appears.</dd></div>
+</dl></section>
+
+<p class="foot">Built from the live site and verified against it, 7 December 2026. Sizes are the HTML
+Coloured rules and tags mark the kind of document: gold for a treatise, blue for a poem,
+terracotta for one written for children. An untagged line is a narrative deep dive, which
+seventeen of the twenty-six are.</p>
+</div>
+</body>
+</html>
