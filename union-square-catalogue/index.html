@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Union Square — Outernet Music Catalogue</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin:0; background:#eceade; color:#1b1b1b; padding:30px 16px 80px;
+         font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,sans-serif; }
+  .wrap { max-width:1000px; margin:0 auto; background:#fbf9f0; padding:40px 44px 50px;
+          border-radius:8px; box-shadow:0 2px 26px rgba(0,0,0,.08); }
+  h1 { font:700 30px/1.2 Georgia,"Iowan Old Style",serif; margin:0 0 4px; color:#1d1a12;
+       letter-spacing:-.01em; }
+  .standfirst { font:italic 16px/1.6 Georgia,serif; color:#5b5747; margin:0 0 26px; max-width:72ch; }
+  .counts { display:flex; flex-wrap:wrap; gap:0; margin:0 0 30px; border:1px solid #e2ddc8;
+            border-radius:7px; overflow:hidden; background:#f6f2e2; }
+  .counts div { flex:1 1 140px; padding:13px 16px; border-right:1px solid #e8e2cd; }
+  .counts div:last-child { border-right:0; }
+  .counts b { display:block; font:700 23px/1.1 Georgia,serif; color:#4f6b4a; }
+  .counts span { font-size:11.5px; color:#7d7760; letter-spacing:.03em; }
+  .note { color:#5f5a49; background:#f1f3ea; border-left:3px solid #6f8a66; padding:13px 16px;
+          border-radius:0 5px 5px 0; margin:0 0 26px; max-width:76ch; font-size:13.5px;
+          line-height:1.62; }
+  .note b { color:#3b3524; }
+  .plate { display:flex; align-items:baseline; gap:11px; margin:34px 0 4px;
+           border-bottom:1px solid #e3dcc6; padding-bottom:6px; }
+  .plate h2 { font:700 12px/1.4 -apple-system,sans-serif; letter-spacing:.09em;
+              text-transform:uppercase; color:#4f6b4a; margin:0; }
+  .plate .n { font-size:11px; color:#aaa; }
+
+  /* one block per building, its documents nested beneath it */
+  .bldg { padding:12px 0 4px; border-bottom:1px solid #efeade; }
+  .bldg:last-child { border-bottom:0; }
+  .bhead { display:flex; flex-wrap:wrap; align-items:baseline; gap:10px; margin:0 0 3px; }
+  .bnum { font:700 15px/1.3 Georgia,serif; color:#1d1a12; }
+  .bname { font:italic 13.5px/1.4 Georgia,serif; color:#7d7760; }
+  .bcount { font-size:10.5px; color:#b3ae9c; margin-left:auto; white-space:nowrap; }
+  ul.docs { list-style:none; margin:4px 0 0; padding:0 0 0 2px; }
+  ul.docs li { display:flex; flex-wrap:wrap; align-items:baseline; gap:9px;
+               padding:5px 0 5px 11px; border-left:2px solid #e3dcc6; }
+  ul.docs li.k-treatise { border-left-color:#b39445; }
+  ul.docs li.k-poem { border-left-color:#8dbac8; }
+  ul.docs li.k-child { border-left-color:#c58f7a; }
+  ul.docs a { color:#1d3f66; text-decoration:none; font-size:14.5px; flex:0 1 auto; }
+  ul.docs a:hover { text-decoration:underline; }
+  .dsub { font-size:12.5px; color:#8a8575; flex:1 1 16ch; min-width:0; }
+  .dsub.nosub { font-style:italic; color:#c0bba8; }
+  .tag { font-size:10px; letter-spacing:.06em; text-transform:uppercase; padding:2px 7px;
+         border-radius:999px; border:1px solid #ddd6bd; color:#7d7760; white-space:nowrap; }
+  .t-treatise { background:#f6efd8; border-color:#b39445; color:#6d5a33; }
+  .t-poem { background:#e8f0f3; border-color:#8dbac8; color:#3d6273; }
+  .t-child { background:#f7ece7; border-color:#c58f7a; color:#8a5440; }
+  .mute { font-size:10.5px; color:#b3ae9c; white-space:nowrap; }
+  .size { font-size:10.5px; color:#b3ae9c; min-width:6ch; text-align:right; }
+  dl.anom { margin:0; }
+  dl.anom dt { font-weight:600; color:#3b3524; margin-top:16px; font-size:14px; }
+  dl.anom dd { margin:4px 0 0; color:#5f5a49; font-size:13.5px; line-height:1.62; max-width:78ch; }
+  dl.anom code { font:12px ui-monospace,Menlo,monospace; background:#f3f1e4; padding:1px 4px;
+                 border-radius:3px; color:#5c5742; }
+  .foot { margin-top:40px; border-top:1px solid #e3dcc6; padding-top:16px; font-size:12.5px;
+          color:#8a8575; }
+  @media (max-width:700px) { body{padding:14px 10px 40px;} .wrap{padding:26px 18px 34px;}
+    .size,.bcount{display:none;} .dsub{flex-basis:100%;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Union Square</h1>
+<p class="standfirst">Everything the Outernet Music archive holds for the square: 26 documents
+across 16 buildings on 6 streets, from the Spingler Building on the western front
+round to the Everett on Park Avenue South. Checked against the live site on 7 December 2026 — every link
+below answers.</p>
+
+<div class="counts">
+  <div><b>26</b><span>documents, all live</span></div>
+  <div><b>16</b><span>buildings</span></div>
+  <div><b>24</b><span>carry a recording</span></div>
+  <div><b>3</b><span>poems</span></div>
+  <div><b>4</b><span>written for children</span></div>
+</div>
+
+<p class="note"><b>This archive keeps returning to the same corners.</b> Eleven of the 26
+documents are second, third or sixth passes at a building someone had already written up. 33 East
+17th Street has been through six: a deep dive, a second deep dive under another name, an exhaustive
+treatise, an ode, and two tellings for children. 44 Union Square East has four. That is not
+duplication so much as method &mdash; the same evidence worked through at different lengths and for
+different readers &mdash; but nothing on the site says so, and from the outside six identical browser
+tabs reading <i>33 East 17th Street</i> look like a mistake. They are grouped here by building for
+that reason, with what each one actually is marked on its own line.</p>
+
+<section><div class="plate"><h2>Broadway</h2><span class="n">6 buildings</span></div><div class="bldg"><div class="bhead"><span class="bnum">842 Broadway</span></div><ul class="docs"><li class="k-dive"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/842-broadway/" target="_blank" rel="noopener">842 Broadway</a><span class="dsub nosub">no subtitle on the page</span><span class="size">168 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">860 Broadway</span></div><ul class="docs"><li class="k-dive"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/860-broadway/" target="_blank" rel="noopener">From Sapokanican to Silkscreens</a><span class="dsub">The Many Lives of a Union Square Corner</span><span class="size">134 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">862–872 Broadway</span><span class="bname">with 30 East 18th Street</span></div><ul class="docs"><li class="k-dive"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/862-872-broadway/" target="_blank" rel="noopener">From Terrace to Thoroughfare</a><span class="dsub">The documentary life of 862–872 Broadway and 30 East 18th Street, 1815–2014</span><span class="mute">no recording</span><span class="size">107 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">881–887 Broadway</span><span class="bname">with 113–115 Fifth Avenue and 9–13 East 18th Street</span></div><ul class="docs"><li class="k-dive"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/881-887-broadway/" target="_blank" rel="noopener">The Palimpsest of a Metropolitan Corner</a><span class="size">186 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">888 Broadway</span></div><ul class="docs"><li class="k-dive"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/888-broadway/" target="_blank" rel="noopener">888 Broadway</a><span class="dsub nosub">no subtitle on the page</span><span class="size">338 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">889 Broadway</span></div><ul class="docs"><li class="k-dive"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/889-broadway/" target="_blank" rel="noopener">Silver, Secrets, and Crockery</a><span class="dsub">The many lives of 889 Broadway</span><span class="size">261 KB</span></li></ul></div></section>
+<section><div class="plate"><h2>Union Square West</h2><span class="n">3 buildings, 4 documents</span></div><div class="bldg"><div class="bhead"><span class="bnum">1–3 Union Square West</span><span class="bcount">2 documents</span></div><ul class="docs"><li class="k-dive"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/1-3-union-square-west/" target="_blank" rel="noopener">Stone Threshold at the Square&#x27;s Edge</a><span class="dsub">A narrative deep dive into 1–3 Union Square West</span><span class="size">104 KB</span></li>
+<li class="k-treatise"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/1-3-union-square-west-2/" target="_blank" rel="noopener">Stone Palimpsest at the Broken Angle</a><span class="tag t-treatise">treatise</span><span class="dsub">An architectural exegesis of 1–3 Union Square West</span><span class="size">121 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">5–9 Union Square West</span><span class="bname">the Spingler Building</span></div><ul class="docs"><li class="k-dive"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/5-union-square-west/" target="_blank" rel="noopener">Stone, Brick, and Terra Cotta on the Western Front</a><span class="dsub">An architectural portrait of 5–9 Union Square West</span><span class="size">61 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">31 Union Square West</span><span class="bname">the Bank of the Metropolis</span></div><ul class="docs"><li class="k-dive"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/31-union-square-west/" target="_blank" rel="noopener">The Bank of the Metropolis</a><span class="size">147 KB</span></li></ul></div></section>
+<section><div class="plate"><h2>Union Square East</h2><span class="n">1 building, 4 documents</span></div><div class="bldg"><div class="bhead"><span class="bnum">44 Union Square East</span><span class="bname">Tammany Hall, also 100–102 East 17th Street</span><span class="bcount">4 documents</span></div><ul class="docs"><li class="k-dive"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/44-union-square-east/" target="_blank" rel="noopener">A Corner Reborn Through Four Centuries</a><span class="size">144 KB</span></li>
+<li class="k-dive"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/tammany-hall/" target="_blank" rel="noopener">The House That Tammany Built</a><span class="dsub">A deep dive into 100 East 17th Street</span><span class="size">320 KB</span></li>
+<li class="k-poem"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/44-union-square-east-poem/" target="_blank" rel="noopener">The House That Wore Democracy</a><span class="tag t-poem">poem</span><span class="size">125 KB</span></li>
+<li class="k-child"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/44-union-square-east-story/" target="_blank" rel="noopener">The Super-Duper Story of the Coolest Building on the Corner</a><span class="tag t-child">for children</span><span class="mute">no recording</span><span class="size">91 KB</span></li></ul></div></section>
+<section><div class="plate"><h2>East 14th Street</h2><span class="n">1 building</span></div><div class="bldg"><div class="bhead"><span class="bnum">7 East 14th Street</span></div><ul class="docs"><li class="k-dive"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/7-east-14th-street/" target="_blank" rel="noopener">7 East 14th Street</a><span class="dsub">A narrative deep dive</span><span class="size">144 KB</span></li></ul></div></section>
+<section><div class="plate"><h2>East 17th Street</h2><span class="n">1 building, 6 documents</span></div><div class="bldg"><div class="bhead"><span class="bnum">33 East 17th Street</span><span class="bname">the Century Building</span><span class="bcount">6 documents</span></div><ul class="docs"><li class="k-dive"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/33-east-17th-street/" target="_blank" rel="noopener">The Century Building</a><span class="dsub">A narrative deep dive into a Queen Anne rarity on Union Square</span><span class="size">232 KB</span></li>
+<li class="k-dive"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/the-century-building/" target="_blank" rel="noopener">The Century Building</a><span class="dsub">A narrative deep dive</span><span class="size">244 KB</span></li>
+<li class="k-treatise"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/33-east-17th-street-2/" target="_blank" rel="noopener">An Exhaustive Architectural Treatise</a><span class="tag t-treatise">treatise</span><span class="dsub">110 borrowed passages, every one attributed</span><span class="size">207 KB</span></li>
+<li class="k-poem"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/33-east-17th-street-4/" target="_blank" rel="noopener">An Ode in Brick and Stone</a><span class="tag t-poem">poem</span><span class="dsub">A poetic meditation on 33 East 17th Street</span><span class="size">137 KB</span></li>
+<li class="k-child"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/33-east-17th-street-3/" target="_blank" rel="noopener">A Cool Old Building in New York City</a><span class="tag t-child">for children</span><span class="size">137 KB</span></li>
+<li class="k-child"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/33-east-17th-street-story/" target="_blank" rel="noopener">The Tale of the Fancy Red Brick Building</a><span class="tag t-child">for children</span><span class="size">96 KB</span></li></ul></div></section>
+<section><div class="plate"><h2>Park Avenue South</h2><span class="n">1 building</span></div><div class="bldg"><div class="bhead"><span class="bnum">200 Park Avenue South</span><span class="bname">the Everett Building</span></div><ul class="docs"><li class="k-child"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/everett-building-story/" target="_blank" rel="noopener">The Tall Building That Watched Over the Park</a><span class="tag t-child">for children</span><span class="dsub">A true story about a special corner in New York City</span><span class="size">124 KB</span></li></ul></div></section>
+<section><div class="plate"><h2>The Square Itself</h2><span class="n">3 buildings, 4 documents</span></div><div class="bldg"><div class="bhead"><span class="bnum">The northern crown</span><span class="bcount">2 documents</span></div><ul class="docs"><li class="k-dive"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/union-square-multi-address/" target="_blank" rel="noopener">The Palimpsest of Union Square&#x27;s Northern Crown</a><span class="dsub">An architectural and social genealogy</span><span class="size">144 KB</span></li>
+<li class="k-poem"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/union-square-multi-address-poem/" target="_blank" rel="noopener">Where the Roads Were Wed</a><span class="tag t-poem">poem</span><span class="dsub">An elegy in stone for the northern crown</span><span class="size">142 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">Its people</span></div><ul class="docs"><li class="k-dive"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/union-square-big-wigs/" target="_blank" rel="noopener">The Crossroads of a Nation</a><span class="dsub">A chronicle of Union Square</span><span class="size">189 KB</span></li></ul></div>
+<div class="bldg"><div class="bhead"><span class="bnum">Its granite</span></div><ul class="docs"><li class="k-dive"><a href="https://willhoward89.github.io/Outernet-Music/brick-cakes/granite-union-square/" target="_blank" rel="noopener">Bedrock of a Square</a><span class="dsub">Granite as the enduring signature of Union Square</span><span class="size">118 KB</span></li></ul></div></section>
+
+<section><div class="plate"><h2>Discrepancies in the Record</h2></div>
+<p class="note">What building this catalogue turned up. None of it is urgent; all of it is the kind
+of thing that is easier to fix now than to explain later.</p>
+<dl class="anom">
+<div><dt>44 Union Square East and Tammany Hall are the same building, filed twice.</dt>
+<dd>Three documents sit under <code>44-union-square-east</code>, <code>-poem</code> and <code>-story</code>; a fourth sits at <code>tammany-hall</code> and opens by naming the address as 100 East 17th Street, also 44–48 Union Square East. They are one corner. Nothing on either page says the other exists, so whichever a reader lands on looks like the whole of it.</dd></div>
+<div><dt>33 East 17th Street is filed under two names.</dt>
+<dd>Five documents use <code>33-east-17th-street</code> and its suffixes; the sixth is <code>the-century-building</code>. The two deep dives among them — <code>33-east-17th-street</code> and <code>the-century-building</code> — carry subtitles that differ by six words, which suggests one supersedes the other rather than standing beside it. Worth deciding which, and retiring the loser.</dd></div>
+<div><dt>Every page in the square shares one browser title.</dt>
+<dd>All twenty-six end <i>— Italics Highlighted</i>, which is a note about the build rather than about the building, and six of them read <i>33 East 17th Street — Italics Highlighted</i> exactly. Open three at once and the tabs are indistinguishable. Two more read only <i>Union Square</i> and one only <i>Granite</i>, which do not locate themselves at all.</dd></div>
+<div><dt>Two pages carry no subtitle.</dt>
+<dd><code>842-broadway</code> and <code>888-broadway</code> go straight from the address to the boilerplate line about highlights. Every other page in the square names what it is underneath the heading, and these two are the only ones a reader cannot tell apart from the index.</dd></div>
+<div><dt>Two pages carry no recording.</dt>
+<dd><code>44-union-square-east-story</code> and <code>862-872-broadway</code> have no audio element and reference no MP3. The other twenty-four all play. Both are complete documents otherwise, so this reads as unfinished rather than deliberate.</dd></div>
+<div><dt>Two entries cover more than the address they are filed under.</dt>
+<dd><code>862-872-broadway</code> also treats 30 East 18th Street, and <code>881-887-broadway</code> also treats 113–115 Fifth Avenue and 9–13 East 18th Street. Both say so in their subtitles and neither says so in its URL, so a search for either of those addresses finds nothing.</dd></div>
+</dl></section>
+
+<p class="foot">Built from the live site and verified against it, 7 December 2026. Sizes are the HTML
+uncompressed; GitHub serves it gzipped, at roughly a fifth of the figure shown.
+Coloured rules and tags mark the kind of document: gold for a treatise, blue for a poem,
+terracotta for one written for children. An untagged line is a narrative deep dive, which
+seventeen of the twenty-six are.</p>
+</div>
+</body>
+</html>
