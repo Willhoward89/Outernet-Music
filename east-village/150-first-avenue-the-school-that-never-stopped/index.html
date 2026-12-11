@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>150 First Avenue</title>
+<style>
+  :root{--bg:#0b0b0c;--panel:#141416;--fg:#f4f1ea;--dim:#6f6c66;--past:#a8a49c;
+        --accent:#ffb347;--line:#26262a;
+        --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+        --serif:Georgia,"Times New Roman",serif;color-scheme:dark}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans)}
+  main{max-width:1900px;margin:0 auto;
+       padding-block:16px 32px;
+       padding-left:max(16px,env(safe-area-inset-left,0px));
+       padding-right:max(16px,env(safe-area-inset-right,0px))}
+  header{margin-bottom:14px}
+  .titlerow{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  h1{margin:0;font-size:clamp(1.2rem,2.4vw,1.6rem);letter-spacing:.01em;text-wrap:balance}
+  .sub{color:var(--dim);font-size:.95rem}
+
+  .bar{margin-top:12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+       background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+  audio{flex:1 1 320px;min-width:260px;height:36px}
+  .barnote{color:var(--dim);font-size:.82rem}
+  /* Takes of the same song, not editions of it, so the control sits with the
+     transport rather than up with the language pills. It appears only where
+     there is more than one recording. */
+  .takes{display:inline-flex;gap:2px;padding:2px;
+         background:#141416;border:1px solid var(--line);border-radius:999px}
+  .takes button{appearance:none;border:0;background:none;cursor:pointer;font:inherit;
+         font-size:.74rem;letter-spacing:.02em;color:var(--dim);padding:4px 11px;
+         border-radius:999px;transition:background .15s,color .15s;white-space:nowrap}
+  .takes button:hover{color:var(--fg)}
+  .takes button[aria-checked="true"]{background:var(--accent);color:var(--bg);font-weight:600}
+  .takes button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .takes button small{display:block;font-size:.66rem;opacity:.72;font-weight:400}
+
+  .stage{display:block}
+  h2{font-size:1rem;margin:0}
+  .charthead{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px}
+  .chartnote{color:var(--dim);font-size:.82rem;margin:0;max-width:92ch;line-height:1.55}
+  .chartnote b{color:var(--accent);font-weight:600}
+  .tablebox{position:relative;overflow:auto;max-height:var(--ch,72vh);scroll-behavior:smooth;
+            scrollbar-width:thin;scrollbar-color:#333 transparent;
+            border:1px solid var(--line);border-radius:10px}
+  table.chart{border-collapse:collapse;width:100%;min-width:680px;font-size:.88rem;line-height:1.45}
+  .chart th{position:sticky;top:0;z-index:1;background:var(--panel);text-align:left;
+            font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--dim);
+            font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .chart td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--past)}
+  .chart tr:last-child td{border-bottom:0}
+  .chart td.n{color:var(--accent);font-variant-numeric:tabular-nums;width:3em;opacity:.8}
+  .chart td.sec{white-space:nowrap;color:var(--dim);font-size:.78rem;width:1%}
+  .chart td.l{color:var(--fg);font-weight:600;min-width:190px}
+  .chart td.q{font-family:var(--serif);font-style:italic;color:var(--fg);min-width:200px}
+  .chart td.r .sr{display:inline-block}
+  .chart td.r .s-survey{color:var(--accent);opacity:.85}
+  .chart td.r .s-press{font-style:italic}
+  .chart tbody tr.bare td.l{color:var(--past)}
+  .chart td.r{min-width:150px;hyphens:auto}
+  .chart td .nosrc{color:var(--dim);font-style:italic;font-weight:400}
+  .chart td.q .nosrc{font-family:var(--sans)}
+  .chart tbody tr{cursor:pointer;transition:background .2s}
+  .chart tbody tr:hover{background:rgba(255,255,255,.03)}
+  .chart tbody tr.on{background:rgba(255,179,71,.11);box-shadow:inset 3px 0 0 var(--accent)}
+  .chart tbody tr.on td{color:var(--fg)}
+  .chart tr:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .chartgrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,34vw,620px);
+             gap:14px;align-items:start}
+  .scans{height:var(--ch,72vh);background:var(--panel);border:1px solid var(--line);
+         border-radius:10px;padding:10px;display:flex;gap:10px;min-width:0;overflow:hidden}
+  .scanidle{margin:auto;color:var(--dim);font-size:.9rem;text-align:center;max-width:34ch;line-height:1.6}
+  .scan{flex:1 1 0;min-width:0;margin:0;display:flex;flex-direction:column;gap:6px;
+        animation:scanin .45s ease both}
+  .scan button{flex:1;min-height:0;padding:0;border:0;background:#0a0a0b;border-radius:6px;
+               cursor:zoom-in;overflow:hidden;display:block}
+  .scan img{width:100%;height:100%;object-fit:contain;display:block}
+  .scan figcaption{font-size:.72rem;color:var(--past);line-height:1.35}
+  .scan figcaption em{color:var(--fg);font-style:normal}
+  .scan figcaption .carries{color:var(--accent)}
+  /* Not every leaf is a page of the work. Where what is filed is the
+     archive's own record of the citation, the caption has to say so, and
+     it is not an affirmation, so it does not take the accent. */
+  .scan figcaption .record{color:var(--dim);font-style:italic}
+  .scanmiss{margin:auto;text-align:center;color:var(--dim);font-size:.82rem;line-height:1.55;padding:0 8px}
+  .scanmiss strong{display:block;color:var(--past);font-weight:600;margin-bottom:5px}
+  @keyframes scanin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .lb{position:fixed;inset:0;z-index:50;background:rgba(5,5,6,.93);display:flex;
+      flex-direction:column;align-items:center;justify-content:center;gap:10px;
+      padding:16px;cursor:zoom-out}
+  .lb[hidden]{display:none}
+  .lb img{max-width:100%;max-height:calc(100% - 70px);object-fit:contain;border-radius:4px}
+  .lbcap{color:var(--past);font-size:.85rem;text-align:center}
+  .lbcap em{color:var(--fg);font-style:normal}
+  .lbx{position:absolute;top:12px;right:12px;background:var(--panel);color:var(--fg);
+       border:1px solid var(--line);border-radius:6px;padding:6px 12px;font:inherit;
+       font-size:.85rem;cursor:pointer}
+  table.extra{border-collapse:collapse;width:100%;font-size:.86rem;margin-top:10px}
+  table.extra td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);color:var(--past)}
+  table.extra tr{cursor:pointer}
+  table.extra tr:hover{background:rgba(255,255,255,.03)}
+  table.extra td.r{color:var(--dim);white-space:nowrap;width:1%}
+  .gaps{margin:10px 0 0;padding-left:1.1em;color:var(--past);font-size:.86rem;line-height:1.7}
+  .gaps li{margin:0 0 2px}
+  .scanidle b{display:block;color:var(--past);font-weight:600;margin-bottom:6px}
+  .scanidle code{color:var(--accent);opacity:.75;font-size:.92em}
+
+  /* the words inside the line being sung */
+  .chart td.l .w{transition:color .12s}
+  .chart tr.on td.l{color:rgba(244,241,234,.42)}
+  .chart tr.on td.l .w.sung{color:var(--fg)}
+  .chart tr.on td.l .w.now{color:var(--accent);text-shadow:0 0 14px rgba(255,179,71,.5)}
+
+  .sechead td{background:#101012;color:var(--dim);font-size:.68rem;letter-spacing:.14em;
+              text-transform:uppercase;font-weight:600;padding:7px 12px;
+              border-bottom:1px solid var(--line)}
+  .sechead{cursor:default}
+  .sechead:hover{background:#101012!important}
+
+  footer{color:var(--dim);font-size:.85rem;margin-top:28px;text-align:center}
+  @media (max-width:1100px){
+    .chartgrid{grid-template-columns:minmax(0,1fr)}
+    .scans{height:auto;min-height:150px}
+  }
+  @media (max-width:880px){
+    .tablebox{max-height:64vh!important}
+  }
+  @media (prefers-reduced-motion:reduce){.tablebox{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="titlerow">
+      <h1>150 First Avenue, The School That Never Stopped</h1>
+      <div class="sub">150 First Avenue</div>
+    </div>
+    <div class="bar">
+      <audio id="a" controls preload="metadata" src="assets/media/song.mp3"></audio>
+      <div class="takes" id="takes" role="radiogroup" aria-label="Take" hidden></div>
+      <span class="barnote" id="barnote">3 min 0 s</span>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div class="charthead">
+      <h2 id="ch">Citation chart</h2>
+      <p class="chartnote" id="chartnote">Every line of the song, in order: 42 sung lines, 39 of them carrying a source, drawing on 14 works &mdash; 3 of them survey sheets rather than books. The chorus comes round twice and each singing gets its own row. <b>3 rows carry no quote</b>, and they are two lines: <i>One-fifty First Avenue, red brick standing tall</i>, which is sung twice, and the last line of the outro. Neither line appears in the citation table. The current line reads along in place; tap any row to jump the track to it.</p>
+    </div>
+    <div class="chartgrid">
+      <div class="tablebox" id="tbox">
+        <table class="chart">
+          <thead><tr><th>#</th><th>Section</th><th>Lyric</th><th>Supporting quote</th><th>Source</th></tr></thead>
+          <tbody id="tb">
+<tr tabindex="0" data-n="0"><td class="n">1</td><td class="sec">Verse one</td><td class="l"><span class="w">1920,</span> <span class="w">red</span> <span class="w">brick</span> <span class="w">rising</span> <span class="w">on</span> <span class="w">the</span> <span class="w">corner</span> <span class="w">of</span> <span class="w">Ninth</span></td><td class="q"><span class="qt">Was built in 1920.</span></td><td class="r"><span class="sr s-survey">Unknown Author, Oasis Map</span></td></tr>
+<tr tabindex="0" data-n="1"><td class="n">2</td><td class="sec">Verse one</td><td class="l"><span class="w">A</span> <span class="w">public</span> <span class="w">school</span> <span class="w">with</span> <span class="w">Gothic</span> <span class="w">windows,</span> <span class="w">a</span> <span class="w">temple</span> <span class="w">of</span> <span class="w">rebirth</span></td><td class="q"><span class="qt">At PS 122, for example, the transoms consisted of seven narrow pointed panes creating a Gothic ensemble at the top of every window.</span></td><td class="r"><span class="sr s-book">Arrington, From Factories to Palaces (2022)</span></td></tr>
+<tr tabindex="0" data-n="2"><td class="n">3</td><td class="sec">Verse one</td><td class="l"><span class="w">Nine-over-nine</span> <span class="w">panes</span> <span class="w">catching</span> <span class="w">light,</span> <span class="w">transoms</span> <span class="w">pointing</span> <span class="w">to</span> <span class="w">the</span> <span class="w">sky</span></td><td class="q"><span class="qt">typically double-hung nine-over-nine or twelve-over-twelve panes, topped by a transom. The exterior transom windows above the standard double-hung ones further contributed to the complex patterns that enlivened the buildings&#x27; facades.</span></td><td class="r"><span class="sr s-book">Arrington, From Factories to Palaces (2022)</span></td></tr>
+<tr tabindex="0" data-n="3"><td class="n">4</td><td class="sec">Verse one</td><td class="l"><span class="w">Board</span> <span class="w">of</span> <span class="w">Ed</span> <span class="w">gave</span> <span class="w">up</span> <span class="w">the</span> <span class="w">keys,</span> <span class="w">but</span> <span class="w">the</span> <span class="w">artists</span> <span class="w">said</span> <span class="w">&quot;we</span> <span class="w">ride&quot;</span></td><td class="q"><span class="qt">This old public elementary school building long ago cast off the shackles of the New York Board of Ed for the jollier bondage of frequently funny, almost always over-the-edge performance and dance</span></td><td class="r"><span class="sr s-book">Halliday, Zinester&#x27;s Guide to NYC (2011)</span></td></tr>
+<tr tabindex="0" data-n="4"><td class="n">5</td><td class="sec">Verse one</td><td class="l"><span class="w">1979,</span> <span class="w">choreographers</span> <span class="w">kicked</span> <span class="w">the</span> <span class="w">door</span> <span class="w">in</span></td><td class="q"><span class="qt">In 1979, choreographer Charles Moulton and performers Charles Dennis, Tim Miller and Peter Rose transformed an abandoned school into non-profit arts center PS122</span></td><td class="r"><span class="sr s-book">Museyon Inc., Art+NYC (2011)</span></td></tr>
+<tr tabindex="0" data-n="5"><td class="n">6</td><td class="sec">Verse one</td><td class="l"><span class="w">Classrooms</span> <span class="w">turned</span> <span class="w">to</span> <span class="w">stages,</span> <span class="w">something</span> <span class="w">new</span> <span class="w">was</span> <span class="w">being</span> <span class="w">born</span></td><td class="q"><span class="qt">This red-brick former schoolhouse has been transformed into a performing arts center by replacing classrooms with artists&#x27; studios and offering performances in the auditorium.</span></td><td class="r"><span class="sr s-book">Hamilton, The Best Things in New York are Free (1985)</span></td></tr>
+<tr tabindex="0" data-n="6"><td class="n">7</td><td class="sec">Verse one</td><td class="l"><span class="w">Abandoned</span> <span class="w">hallways</span> <span class="w">breathing</span> <span class="w">life,</span> <span class="w">four</span> <span class="w">floors</span> <span class="w">of</span> <span class="w">sound</span> <span class="w">and</span> <span class="w">soul</span></td><td class="q"><span class="qt">That building was hopping with life. Painters were there, musicians played there, theater artists worked there along with the dancers and sculptors. We did performances that moved through the four floors of the building.</span></td><td class="r"><span class="sr s-book">Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)</span></td></tr>
+<tr tabindex="0" data-n="7"><td class="n">8</td><td class="sec">Verse one</td><td class="l"><span class="w">Painters,</span> <span class="w">musicians,</span> <span class="w">theater</span> <span class="w">heads,</span> <span class="w">together</span> <span class="w">making</span> <span class="w">whole</span></td><td class="q"><span class="qt">That building was hopping with life. Painters were there, musicians played there, theater artists worked there along with the dancers and sculptors. We did performances that moved through the four floors of the building.</span></td><td class="r"><span class="sr s-book">Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)</span></td></tr>
+<tr tabindex="0" data-n="8"><td class="n">9</td><td class="sec">Chorus</td><td class="l"><span class="w">One-fifty</span> <span class="w">First</span> <span class="w">Avenue,</span> <span class="w">where</span> <span class="w">the</span> <span class="w">school</span> <span class="w">never</span> <span class="w">died</span></td><td class="q"><span class="qt">PERFORMANCE SPACE 122 / 150 First Avenue</span></td><td class="r"><span class="sr s-book">Museyon Inc., Art+NYC (2011)</span></td></tr>
+<tr tabindex="0" data-n="9"><td class="n">10</td><td class="sec">Chorus</td><td class="l"><span class="w">They</span> <span class="w">swept</span> <span class="w">out</span> <span class="w">the</span> <span class="w">desks</span> <span class="w">and</span> <span class="w">let</span> <span class="w">the</span> <span class="w">dreamers</span> <span class="w">inside</span></td><td class="q"><span class="qt">This four-story redbrick former public school is now a lively community center. It houses painting studios and performance spaces with dance and theater offerings.</span></td><td class="r"><span class="sr s-book">Swacker, Out From Midtown (2019)</span></td></tr>
+<tr tabindex="0" data-n="10"><td class="n">11</td><td class="sec">Chorus</td><td class="l"><span class="w">Two</span> <span class="w">theaters</span> <span class="w">humming,</span> <span class="w">studios</span> <span class="w">glowing</span> <span class="w">at</span> <span class="w">night</span></td><td class="q"><span class="qt">Today it is home to two theaters and low-cost rehearsal space.</span></td><td class="r"><span class="sr s-book">Museyon Inc., Art+NYC (2011)</span></td></tr>
+<tr tabindex="0" data-n="11"><td class="n">12</td><td class="sec">Chorus</td><td class="l"><span class="w">A</span> <span class="w">pulse</span> <span class="w">in</span> <span class="w">the</span> <span class="w">building.</span> <span class="w">Inhale,</span> <span class="w">Exhale,</span> <span class="w">Alive</span></td><td class="q"><span class="qt">There will also be an outdoor light installation called Inhale/Exhale that will give a gentle pulse to the building, making it appear alive.</span></td><td class="r"><span class="sr s-book">St Louis, Lonely Planet New York City (2016)</span></td></tr>
+<tr tabindex="0" data-n="12" class="bare"><td class="n">13</td><td class="sec">Chorus</td><td class="l"><span class="w">One-fifty</span> <span class="w">First</span> <span class="w">Avenue,</span> <span class="w">red</span> <span class="w">brick</span> <span class="w">standing</span> <span class="w">tall</span></td><td class="q"><span class="nosrc">no supporting quote in the source documents</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="13"><td class="n">14</td><td class="sec">Chorus</td><td class="l"><span class="w">From</span> <span class="w">Primary</span> <span class="w">School</span> <span class="w">Twenty-Two</span> <span class="w">to</span> <span class="w">a</span> <span class="w">downtown</span> <span class="w">hall</span></td><td class="q"><span class="qt">In the 1885 Robinson Atlas, on 150 First Avenue, there is written &#x27;Primary School No. 22&#x27;</span></td><td class="r"><span class="sr s-survey">Robinson, 1885 Robinson Atlas</span></td></tr>
+<tr tabindex="0" data-n="14"><td class="n">15</td><td class="sec">Chorus</td><td class="l"><span class="w">Survivors</span> <span class="w">in</span> <span class="w">New</span> <span class="w">York,</span> <span class="w">tenacity</span> <span class="w">unreal</span></td><td class="q"><span class="qt">New York is a city of survivors. There&#x27;s a tenacity among artist organizations that is almost unbelievable in the face of what&#x27;s going on around it.</span></td><td class="r"><span class="sr s-book">Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)</span></td></tr>
+<tr tabindex="0" data-n="15"><td class="n">16</td><td class="sec">Chorus</td><td class="l"><span class="w">The</span> <span class="w">school</span> <span class="w">that</span> <span class="w">never</span> <span class="w">stopped,</span> <span class="w">you</span> <span class="w">can</span> <span class="w">hear</span> <span class="w">it,</span> <span class="w">you</span> <span class="w">can</span> <span class="w">feel</span></td><td class="q"><span class="qt">New York is a city of survivors. There&#x27;s a tenacity among artist organizations that is almost unbelievable in the face of what&#x27;s going on around it.</span></td><td class="r"><span class="sr s-book">Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)</span></td></tr>
+<tr tabindex="0" data-n="16"><td class="n">17</td><td class="sec">Verse two</td><td class="l"><span class="w">Flung</span> <span class="w">open</span> <span class="w">the</span> <span class="w">dressing</span> <span class="w">room</span> <span class="w">door</span> <span class="w">in</span> <span class="w">high</span> <span class="w">heels,</span> <span class="w">barely</span> <span class="w">standing</span></td><td class="q"><span class="qt">I flung open the dressing room door and launched into one of his subtly repetitive monologues... By time my cue came I could hardly balance in my high heels.</span></td><td class="r"><span class="sr s-book">Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)</span></td></tr>
+<tr tabindex="0" data-n="17"><td class="n">18</td><td class="sec">Verse two</td><td class="l"><span class="w">Language</span> <span class="w">rhythmical</span> <span class="w">and</span> <span class="w">taut,</span> <span class="w">precision</span> <span class="w">was</span> <span class="w">demanding</span></td><td class="q"><span class="qt">It was rhythmical and taunt. I loved saying that language... Jim wanted his words said accurately and did not tolerate deviations very well.</span></td><td class="r"><span class="sr s-book">Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)</span></td></tr>
+<tr tabindex="0" data-n="18"><td class="n">19</td><td class="sec">Verse two</td><td class="l"><span class="w">Grief</span> <span class="w">and</span> <span class="w">comedy</span> <span class="w">collide,</span> <span class="w">death</span> <span class="w">and</span> <span class="w">irony</span> <span class="w">entwined</span></td><td class="q"><span class="qt">In She&#x27;s Just Away, Wright mixes death and comedy without trivializing loss or dampening irony.</span></td><td class="r"><span class="sr s-press">Village Voice, 31 January 1995</span></td></tr>
+<tr tabindex="0" data-n="19"><td class="n">20</td><td class="sec">Verse two</td><td class="l"><span class="w">Monologues</span> <span class="w">and</span> <span class="w">maybe</span> <span class="w">music</span> <span class="w">echoing</span> <span class="w">through</span> <span class="w">the</span> <span class="w">mind</span></td><td class="q"><span class="qt">DAVID CALE / Monologues (and Maybe Music)</span></td><td class="r"><span class="sr s-press">Village Voice, 31 January 1995</span></td></tr>
+<tr tabindex="0" data-n="20"><td class="n">21</td><td class="sec">Verse two</td><td class="l"><span class="w">Avant-garde</span> <span class="w">and</span> <span class="w">fringe</span> <span class="w">collide,</span> <span class="w">from</span> <span class="w">Dostoevsky</span> <span class="w">saints</span></td><td class="q"><span class="qt">the structure has evolved into a center for avant-garde and experimental theater and performance art.</span><br><br><span class="qt">Eckert solos in The Idiot Variations, traveling through a grove of fools, from Dostoevskian saints to space cadets with planets in their heads.</span></td><td class="r"><span class="sr s-book">Jackson, The Encyclopedia of New York (2010)</span><br><br><span class="sr s-press">Village Voice, 31 January 1995</span></td></tr>
+<tr tabindex="0" data-n="21"><td class="n">22</td><td class="sec">Verse two</td><td class="l"><span class="w">To</span> <span class="w">space</span> <span class="w">cadets</span> <span class="w">with</span> <span class="w">planets</span> <span class="w">in</span> <span class="w">their</span> <span class="w">heads,</span> <span class="w">no</span> <span class="w">restraints</span></td><td class="q"><span class="qt">Eckert solos in The Idiot Variations, traveling through a grove of fools, from Dostoevskian saints to space cadets with planets in their heads.</span></td><td class="r"><span class="sr s-press">Village Voice, 31 January 1995</span></td></tr>
+<tr tabindex="0" data-n="22"><td class="n">23</td><td class="sec">Verse two</td><td class="l"><span class="w">Accordion</span> <span class="w">and</span> <span class="w">bagpipes</span> <span class="w">bounce</span> <span class="w">off</span> <span class="w">century-old</span> <span class="w">walls</span></td><td class="q"><span class="qt">Accompanying himself on accordion, bagpipes, and penny-whistle, among other instruments, Eckert solos in The Idiot Variations</span></td><td class="r"><span class="sr s-press">Village Voice, 31 January 1995</span></td></tr>
+<tr tabindex="0" data-n="23"><td class="n">24</td><td class="sec">Verse two</td><td class="l"><span class="w">While</span> <span class="w">downtown</span> <span class="w">hipsters</span> <span class="w">pack</span> <span class="w">the</span> <span class="w">aisles</span> <span class="w">in</span> <span class="w">renovated</span> <span class="w">halls</span></td><td class="q"><span class="qt">It&#x27;s been a favorite night out for downtown hipsters for the last 15 years. The premier space for this sort of activity is PS 122</span></td><td class="r"><span class="sr s-book">Sietsema, Secret New York (1999)</span></td></tr>
+<tr tabindex="0" data-n="24"><td class="n">25</td><td class="sec">Chorus</td><td class="l"><span class="w">One-fifty</span> <span class="w">First</span> <span class="w">Avenue,</span> <span class="w">where</span> <span class="w">the</span> <span class="w">school</span> <span class="w">never</span> <span class="w">died</span></td><td class="q"><span class="qt">PERFORMANCE SPACE 122 / 150 First Avenue</span></td><td class="r"><span class="sr s-book">Museyon Inc., Art+NYC (2011)</span></td></tr>
+<tr tabindex="0" data-n="25"><td class="n">26</td><td class="sec">Chorus</td><td class="l"><span class="w">They</span> <span class="w">swept</span> <span class="w">out</span> <span class="w">the</span> <span class="w">desks</span> <span class="w">and</span> <span class="w">let</span> <span class="w">the</span> <span class="w">dreamers</span> <span class="w">inside</span></td><td class="q"><span class="qt">This four-story redbrick former public school is now a lively community center. It houses painting studios and performance spaces with dance and theater offerings.</span></td><td class="r"><span class="sr s-book">Swacker, Out From Midtown (2019)</span></td></tr>
+<tr tabindex="0" data-n="26"><td class="n">27</td><td class="sec">Chorus</td><td class="l"><span class="w">Two</span> <span class="w">theaters</span> <span class="w">humming,</span> <span class="w">studios</span> <span class="w">glowing</span> <span class="w">at</span> <span class="w">night</span></td><td class="q"><span class="qt">Today it is home to two theaters and low-cost rehearsal space.</span></td><td class="r"><span class="sr s-book">Museyon Inc., Art+NYC (2011)</span></td></tr>
+<tr tabindex="0" data-n="27"><td class="n">28</td><td class="sec">Chorus</td><td class="l"><span class="w">A</span> <span class="w">pulse</span> <span class="w">in</span> <span class="w">the</span> <span class="w">building.</span> <span class="w">Inhale,</span> <span class="w">Exhale,</span> <span class="w">Alive</span></td><td class="q"><span class="qt">There will also be an outdoor light installation called Inhale/Exhale that will give a gentle pulse to the building, making it appear alive.</span></td><td class="r"><span class="sr s-book">St Louis, Lonely Planet New York City (2016)</span></td></tr>
+<tr tabindex="0" data-n="28" class="bare"><td class="n">29</td><td class="sec">Chorus</td><td class="l"><span class="w">One-fifty</span> <span class="w">First</span> <span class="w">Avenue,</span> <span class="w">red</span> <span class="w">brick</span> <span class="w">standing</span> <span class="w">tall</span></td><td class="q"><span class="nosrc">no supporting quote in the source documents</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="29"><td class="n">30</td><td class="sec">Chorus</td><td class="l"><span class="w">From</span> <span class="w">Primary</span> <span class="w">School</span> <span class="w">Twenty-Two</span> <span class="w">to</span> <span class="w">a</span> <span class="w">downtown</span> <span class="w">hall</span></td><td class="q"><span class="qt">In the 1885 Robinson Atlas, on 150 First Avenue, there is written &#x27;Primary School No. 22&#x27;</span></td><td class="r"><span class="sr s-survey">Robinson, 1885 Robinson Atlas</span></td></tr>
+<tr tabindex="0" data-n="30"><td class="n">31</td><td class="sec">Chorus</td><td class="l"><span class="w">Survivors</span> <span class="w">in</span> <span class="w">New</span> <span class="w">York,</span> <span class="w">tenacity</span> <span class="w">unreal</span></td><td class="q"><span class="qt">New York is a city of survivors. There&#x27;s a tenacity among artist organizations that is almost unbelievable in the face of what&#x27;s going on around it.</span></td><td class="r"><span class="sr s-book">Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)</span></td></tr>
+<tr tabindex="0" data-n="31"><td class="n">32</td><td class="sec">Chorus</td><td class="l"><span class="w">The</span> <span class="w">school</span> <span class="w">that</span> <span class="w">never</span> <span class="w">stopped,</span> <span class="w">you</span> <span class="w">can</span> <span class="w">hear</span> <span class="w">it,</span> <span class="w">you</span> <span class="w">can</span> <span class="w">feel</span></td><td class="q"><span class="qt">New York is a city of survivors. There&#x27;s a tenacity among artist organizations that is almost unbelievable in the face of what&#x27;s going on around it.</span></td><td class="r"><span class="sr s-book">Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)</span></td></tr>
+<tr tabindex="0" data-n="32"><td class="n">33</td><td class="sec">Bridge</td><td class="l"><span class="w">La</span> <span class="w">Mama</span> <span class="w">on</span> <span class="w">Fourth</span> <span class="w">Street,</span> <span class="w">the</span> <span class="w">Public</span> <span class="w">round</span> <span class="w">the</span> <span class="w">corner</span></td><td class="q"><span class="qt">La Mama on Fourth Street, The Public Theater around the corner, there&#x27;s P.S. 122 on First Avenue and Ninth Street</span></td><td class="r"><span class="sr s-book">Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)</span></td></tr>
+<tr tabindex="0" data-n="33"><td class="n">34</td><td class="sec">Bridge</td><td class="l"><span class="w">P.S.</span> <span class="w">122</span> <span class="w">on</span> <span class="w">First</span> <span class="w">and</span> <span class="w">Ninth,</span> <span class="w">the</span> <span class="w">heart</span> <span class="w">of</span> <span class="w">the</span> <span class="w">order</span></td><td class="q"><span class="qt">there&#x27;s P.S. 122 on First Avenue and Ninth Street — I just saw a show there a few weeks ago</span></td><td class="r"><span class="sr s-book">Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)</span></td></tr>
+<tr tabindex="0" data-n="34"><td class="n">35</td><td class="sec">Bridge</td><td class="l"><span class="w">New</span> <span class="w">Year&#x27;s</span> <span class="w">poetry</span> <span class="w">readings,</span> <span class="w">Bowery</span> <span class="w">clubs</span> <span class="w">still</span> <span class="w">there</span></td><td class="q"><span class="qt">There&#x27;s the New Year&#x27;s Day poetry reading that I went to at St. Mark&#x27;s Church, the Bowery Poetry Club is still there</span></td><td class="r"><span class="sr s-book">Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)</span></td></tr>
+<tr tabindex="0" data-n="35"><td class="n">36</td><td class="sec">Bridge</td><td class="l"><span class="w">&quot;New</span> <span class="w">York</span> <span class="w">is</span> <span class="w">a</span> <span class="w">city</span> <span class="w">of</span> <span class="w">survivors,&quot;</span> <span class="w">breathe</span> <span class="w">that</span> <span class="w">in</span> <span class="w">the</span> <span class="w">air</span></td><td class="q"><span class="qt">That&#x27;s the special quality of New York, it&#x27;s a place for survivors.</span></td><td class="r"><span class="sr s-book">Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)</span></td></tr>
+<tr tabindex="0" data-n="36"><td class="n">37</td><td class="sec">Bridge</td><td class="l"><span class="w">Six</span> <span class="w">years</span> <span class="w">of</span> <span class="w">renovation,</span> <span class="w">2018</span> <span class="w">it</span> <span class="w">gleams</span></td><td class="q"><span class="qt">After a six-year renovation, it opened a gleaming new two-theater space in 2018.</span></td><td class="r"><span class="sr s-book">Kompanek, New York City Moon (2019)</span></td></tr>
+<tr tabindex="0" data-n="37"><td class="n">38</td><td class="sec">Bridge</td><td class="l"><span class="w">Two</span> <span class="w">new</span> <span class="w">theaters</span> <span class="w">gleaming,</span> <span class="w">roof</span> <span class="w">deck</span> <span class="w">touching</span> <span class="w">dreams</span></td><td class="q"><span class="qt">it creates new state-of-the-art performance spaces and adds additional artist studios, a new lobby and a roof deck.</span></td><td class="r"><span class="sr s-book">St Louis, Lonely Planet New York City (2016)</span></td></tr>
+<tr tabindex="0" data-n="38"><td class="n">39</td><td class="sec">Bridge</td><td class="l"><span class="w">From</span> <span class="w">1853</span> <span class="w">a</span> <span class="w">school</span> <span class="w">marked</span> <span class="w">on</span> <span class="w">the</span> <span class="w">map</span></td><td class="q"><span class="qt">In the 1853 Perris Maps, on 150 First Avenue, there is written &#x27;Public school&#x27;</span></td><td class="r"><span class="sr s-survey">Perris, 1853 Perris Maps</span></td></tr>
+<tr tabindex="0" data-n="39"><td class="n">40</td><td class="sec">Bridge</td><td class="l"><span class="w">One</span> <span class="w">hundred</span> <span class="w">seventy</span> <span class="w">years</span> <span class="w">later,</span> <span class="w">the</span> <span class="w">legend&#x27;s</span> <span class="w">coming</span> <span class="w">back</span></td><td class="q"><span class="qt">PS 122 is scheduled to reopen in mid-2016.</span></td><td class="r"><span class="sr s-book">St Louis, Lonely Planet New York City (2016)</span></td></tr>
+<tr tabindex="0" data-n="40"><td class="n">41</td><td class="sec">Outro</td><td class="l"><span class="w">One-fifty</span> <span class="w">First</span> <span class="w">Avenue.</span> <span class="w">Inhale.</span> <span class="w">Exhale.</span> <span class="w">Alive.</span></td><td class="q"><span class="qt">an outdoor light installation called Inhale/Exhale that will give a gentle pulse to the building, making it appear alive.</span></td><td class="r"><span class="sr s-book">St Louis, Lonely Planet New York City (2016)</span></td></tr>
+<tr tabindex="0" data-n="41" class="bare"><td class="n">42</td><td class="sec">Outro</td><td class="l"><span class="w">The</span> <span class="w">school</span> <span class="w">that</span> <span class="w">never</span> <span class="w">stopped.</span></td><td class="q"><span class="nosrc">no supporting quote in the source documents</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <aside class="scans" id="scans">
+        <p class="scanidle">The page behind each citation appears here as the
+          song reaches it. Hover any row to call one up.</p>
+      </aside>
+    </div>
+  </div>
+
+  <div class="stage" style="margin-top:34px">
+    <div class="charthead"><h2>Cited, but no page on file</h2></div>
+    <p class="chartnote" style="max-width:92ch">One of the chart&rsquo;s works has no leaf here, so the rows it backs name its source and open nothing. With it goes the whole of the Verse&nbsp;2 theatre section.</p>
+    <ul class="gaps">
+<li>Village Voice, 31 January 1995</li>
+    </ul>
+  </div>
+
+  <div class="stage" style="margin-top:34px">
+    <div class="charthead"><h2>On file, but not cited</h2></div>
+    <p class="chartnote" style="max-width:92ch">8 leaves were supplied that the chart does
+      not draw on. They are research into the same building, so they are kept rather than dropped
+      &mdash; but kept apart, because filing them against a row would say the song cites them.
+      Each one still opens.</p>
+    <table class="extra"><tbody>
+<tr tabindex="0" data-x="0"><td class="l">Valentine&#x27;s Manual (1863)</td><td class="r">p.&thinsp;174</td></tr>
+<tr tabindex="0" data-x="1"><td class="l">Manual of the Corporation of NYC (1870)</td><td class="r">p.&thinsp;225</td></tr>
+<tr tabindex="0" data-x="2"><td class="l">The New York Theatre Sourcebook (1981)</td><td class="r">p.&thinsp;242</td></tr>
+<tr tabindex="0" data-x="3"><td class="l">The Village Voice, 18 September 2001</td><td class="r">p.&thinsp;106</td></tr>
+<tr tabindex="0" data-x="4"><td class="l">The Cheap Bastards&#x27; Guide to NYC (2002)</td><td class="r">p.&thinsp;14</td></tr>
+<tr tabindex="0" data-x="5"><td class="l">New York Precincts (2018)</td><td class="r">p.&thinsp;58</td></tr>
+<tr tabindex="0" data-x="6"><td class="l">Fodor&#x27;s New York City (2023)</td><td class="r">p.&thinsp;173</td></tr>
+<tr tabindex="0" data-x="7"><td class="l">Fodor&#x27;s New York City (2023)</td><td class="r">p.&thinsp;173 (second capture)</td></tr>
+    </tbody></table>
+  </div>
+
+  <footer>&copy; Pinball Publishing</footer>
+  <div class="lb" id="lb" hidden><button class="lbx" id="lbx" type="button">Close</button>
+    <img id="lbimg" alt=""><div class="lbcap" id="lbcap"></div></div>
+</main>
+
+<script>
+// Each take is a separate recording of the same 42 lines, so each carries its
+// own word timings. The chart does not change between them.
+var TAKES = [{"label":"Take 1","bar":"3 min 0 s","au":"assets/media/song.mp3","wt":[{"t":16.38,"w":[[16.38,"1920,"],[17.54,"red"],[17.78,"brick"],[18.0,"rising"],[18.46,"on"],[18.58,"the"],[18.72,"corner"],[19.18,"of"],[19.36,"Ninth"]]},{"t":20.12,"w":[[20.12,"A"],[20.3,"public"],[20.72,"school"],[21.04,"with"],[21.24,"Gothic"],[21.72,"windows,"],[22.22,"a"],[22.38,"temple"],[22.74,"of"],[22.88,"rebirth"]]},{"t":23.32,"w":[[23.32,"Nine-over-nine"],[24.24,"panes"],[24.48,"catching"],[24.96,"light,"],[25.38,"transoms"],[25.88,"pointing"],[26.34,"to"],[26.54,"the"],[26.74,"sky"]]},{"t":27.26,"w":[[27.26,"Board"],[27.54,"of"],[27.74,"Ed"],[27.96,"gave"],[28.24,"up"],[28.4,"the"],[28.6,"keys,"],[29.1,"but"],[29.34,"the"],[29.64,"artists"],[30.0,"said"],[30.2,"\"we"],[30.46,"ride\""]]},{"t":30.94,"w":[[30.94,"1979,"],[32.32,"choreographers"],[33.24,"kicked"],[33.48,"the"],[33.72,"door"],[33.98,"in"]]},{"t":34.14,"w":[[34.14,"Classrooms"],[35.1,"turned"],[35.34,"to"],[35.5,"stages,"],[36.02,"something"],[36.5,"new"],[36.72,"was"],[36.96,"being"],[37.38,"born"]]},{"t":37.68,"w":[[37.68,"Abandoned"],[38.34,"hallways"],[38.8,"breathing"],[39.26,"life,"],[39.72,"four"],[40.0,"floors"],[40.42,"of"],[40.62,"sound"],[41.0,"and"],[41.3,"soul"]]},{"t":41.76,"w":[[41.76,"Painters,"],[42.24,"musicians,"],[42.92,"theater"],[43.38,"heads,"],[43.64,"together"],[44.34,"making"],[45.04,"whole"]]},{"t":45.24,"w":[[45.24,"One-fifty"],[45.92,"First"],[46.28,"Avenue,"],[47.56,"where"],[47.8,"the"],[47.94,"school"],[48.26,"never"],[48.72,"died"]]},{"t":49.86,"w":[[49.86,"They"],[50.04,"swept"],[50.38,"out"],[50.56,"the"],[50.76,"desks"],[51.04,"and"],[51.26,"let"],[51.48,"the"],[51.7,"dreamers"],[52.2,"inside"]]},{"t":52.84,"w":[[52.84,"Two"],[53.06,"theaters"],[53.56,"humming,"],[54.44,"studios"],[55.38,"glowing"],[55.88,"at"],[56.1,"night"]]},{"t":57.04,"w":[[57.04,"A"],[57.22,"pulse"],[57.76,"in"],[57.96,"the"],[58.14,"building."],[58.68,"Inhale,"],[59.16,"Exhale,"],[59.62,"Alive"]]},{"t":60.02,"w":[[60.02,"One-fifty"],[60.68,"First"],[61.02,"Avenue,"],[62.3,"red"],[62.76,"brick"],[62.98,"standing"],[63.46,"tall"]]},{"t":64.38,"w":[[64.38,"From"],[64.64,"Primary"],[65.26,"School"],[65.52,"Twenty-Two"],[66.22,"to"],[66.38,"a"],[66.48,"downtown"],[67.18,"hall"]]},{"t":67.6,"w":[[67.6,"Survivors"],[68.36,"in"],[68.54,"New"],[68.8,"York,"],[69.46,"tenacity"],[70.54,"unreal"]]},{"t":71.78,"w":[[71.78,"The"],[71.94,"school"],[72.24,"that"],[72.48,"never"],[72.88,"stopped,"],[73.42,"you"],[73.6,"can"],[73.86,"hear"],[74.12,"it,"],[74.34,"you"],[74.52,"can"],[74.78,"feel"]]},{"t":75.68,"w":[[75.68,"Flung"],[76.02,"open"],[76.4,"the"],[76.6,"dressing"],[77.14,"room"],[77.58,"door"],[77.84,"in"],[78.04,"high"],[78.52,"heels,"],[78.96,"barely"],[79.36,"standing"]]},{"t":79.86,"w":[[79.86,"Language"],[80.3,"rhythmical"],[81.02,"and"],[81.22,"taut,"],[81.46,"precision"],[82.18,"was"],[82.4,"demanding"]]},{"t":83.06,"w":[[83.06,"Grief"],[83.34,"and"],[83.56,"comedy"],[84.24,"collide,"],[84.94,"death"],[85.18,"and"],[85.5,"irony"],[86.12,"entwined"]]},{"t":86.76,"w":[[86.76,"Monologues"],[87.52,"and"],[87.72,"maybe"],[88.14,"music"],[88.7,"echoing"],[89.52,"through"],[89.78,"the"],[90.02,"mind"]]},{"t":90.56,"w":[[90.56,"Avant-garde"],[91.18,"and"],[91.36,"fringe"],[91.62,"collide,"],[92.1,"from"],[92.32,"Dostoevsky"],[93.22,"saints"]]},{"t":93.9,"w":[[93.9,"To"],[94.06,"space"],[94.4,"cadets"],[94.86,"with"],[95.06,"planets"],[95.58,"in"],[95.8,"their"],[96.04,"heads,"],[96.5,"no"],[96.68,"restraints"]]},{"t":97.62,"w":[[97.62,"Accordion"],[98.1,"and"],[98.3,"bagpipes"],[98.76,"bounce"],[99.04,"off"],[99.2,"century-old"],[100.18,"walls"]]},{"t":100.86,"w":[[100.86,"While"],[101.1,"downtown"],[101.58,"hipsters"],[102.02,"pack"],[102.26,"the"],[102.5,"aisles"],[102.76,"in"],[102.96,"renovated"],[103.9,"halls"]]},{"t":104.34,"w":[[104.34,"One-fifty"],[104.98,"First"],[105.34,"Avenue,"],[106.64,"where"],[106.86,"the"],[107.02,"school"],[107.36,"never"],[107.78,"died"]]},{"t":108.92,"w":[[108.92,"They"],[109.12,"swept"],[109.44,"out"],[109.62,"the"],[109.86,"desks"],[110.12,"and"],[110.3,"let"],[110.54,"the"],[110.74,"dreamers"],[111.28,"inside"]]},{"t":111.92,"w":[[111.92,"Two"],[112.14,"theaters"],[112.64,"humming,"],[113.5,"studios"],[114.46,"glowing"],[114.94,"at"],[115.18,"night"]]},{"t":116.14,"w":[[116.14,"A"],[116.3,"pulse"],[116.84,"in"],[117.02,"the"],[117.22,"building."],[117.78,"Inhale,"],[118.24,"Exhale,"],[118.72,"Alive"]]},{"t":119.12,"w":[[119.12,"One-fifty"],[119.74,"First"],[120.12,"Avenue,"],[121.4,"red"],[121.84,"brick"],[122.04,"standing"],[122.54,"tall"]]},{"t":123.46,"w":[[123.46,"From"],[123.68,"Primary"],[124.32,"School"],[124.6,"Twenty-Two"],[125.3,"to"],[125.44,"a"],[125.56,"downtown"],[126.26,"hall"]]},{"t":126.68,"w":[[126.68,"Survivors"],[127.42,"in"],[127.62,"New"],[127.88,"York,"],[128.54,"tenacity"],[129.56,"unreal"]]},{"t":130.86,"w":[[130.86,"The"],[131.02,"school"],[131.34,"that"],[131.56,"never"],[131.96,"stopped,"],[132.5,"you"],[132.7,"can"],[132.96,"hear"],[133.2,"it,"],[133.42,"you"],[133.6,"can"],[133.84,"feel"]]},{"t":134.8,"w":[[134.8,"La"],[134.96,"Mama"],[135.44,"on"],[135.68,"Fourth"],[135.92,"Street,"],[136.4,"the"],[136.64,"Public"],[137.12,"round"],[137.34,"the"],[137.56,"corner"]]},{"t":138.04,"w":[[138.04,"P.S."],[138.76,"122"],[139.22,"on"],[139.38,"First"],[139.66,"and"],[139.88,"Ninth,"],[140.1,"the"],[140.28,"heart"],[140.66,"of"],[140.82,"the"],[141.08,"order"]]},{"t":141.72,"w":[[141.72,"New"],[141.9,"Year's"],[142.2,"poetry"],[142.88,"readings,"],[143.34,"Bowery"],[143.98,"clubs"],[144.24,"still"],[144.72,"there"]]},{"t":145.0,"w":[[145.0,"\"New"],[145.44,"York"],[145.66,"is"],[145.76,"a"],[145.9,"city"],[146.4,"of"],[146.56,"survivors,\""],[147.22,"breathe"],[147.52,"that"],[147.78,"in"],[147.96,"the"],[148.46,"air"]]},{"t":149.14,"w":[[149.14,"Six"],[149.58,"years"],[149.84,"of"],[150.06,"renovation,"],[150.92,"2018"],[151.9,"it"],[152.08,"gleams"]]},{"t":152.8,"w":[[152.8,"Two"],[153.26,"new"],[153.68,"theaters"],[154.14,"gleaming,"],[154.66,"roof"],[155.1,"deck"],[155.34,"touching"],[155.78,"dreams"]]},{"t":156.22,"w":[[156.22,"From"],[156.48,"1853"],[158.12,"a"],[158.28,"school"],[158.76,"marked"],[159.08,"on"],[159.24,"the"],[159.48,"map"]]},{"t":159.96,"w":[[159.96,"One"],[160.16,"hundred"],[160.64,"seventy"],[161.32,"years"],[161.56,"later,"],[162.0,"the"],[162.22,"legend's"],[162.72,"coming"],[163.18,"back"]]},{"t":163.42,"w":[[163.42,"One-fifty"],[164.06,"First"],[164.42,"Avenue."],[170.86,"Inhale."],[171.68,"Exhale."],[172.14,"Alive."]]},{"t":177.94,"w":[[177.94,"The"],[178.08,"school"],[178.4,"that"],[178.6,"never"],[178.86,"stopped."]]}]},{"label":"Take 2","bar":"3 min 13 s","au":"assets/media/song-8.mp3","wt":[{"t":29.26,"w":[[29.26,"1920,"],[30.46,"red"],[30.68,"brick"],[30.94,"rising"],[31.46,"on"],[31.64,"the"],[31.84,"corner"],[32.14,"of"],[32.3,"Ninth"]]},{"t":33.04,"w":[[33.04,"A"],[33.26,"public"],[33.62,"school"],[33.94,"with"],[34.18,"Gothic"],[34.62,"windows,"],[35.1,"a"],[35.3,"temple"],[35.84,"of"],[36.02,"rebirth"]]},{"t":36.46,"w":[[36.46,"Nine-over-nine"],[37.14,"panes"],[37.42,"catching"],[37.88,"light,"],[38.32,"transoms"],[38.8,"pointing"],[39.26,"to"],[39.46,"the"],[39.6,"sky"]]},{"t":40.18,"w":[[40.18,"Board"],[40.46,"of"],[40.66,"Ed"],[40.86,"gave"],[41.16,"up"],[41.3,"the"],[41.56,"keys,"],[42.0,"but"],[42.26,"the"],[42.54,"artists"],[42.92,"said"],[43.12,"\"we"],[43.4,"ride\""]]},{"t":43.86,"w":[[43.86,"1979,"],[45.0,"choreographers"],[45.7,"kicked"],[45.92,"the"],[46.16,"door"],[46.44,"in"]]},{"t":46.58,"w":[[46.58,"Classrooms"],[47.1,"turned"],[47.34,"to"],[47.52,"stages,"],[48.02,"something"],[48.48,"new"],[48.72,"was"],[48.94,"being"],[49.4,"born"]]},{"t":49.66,"w":[[49.66,"Abandoned"],[50.34,"hallways"],[50.78,"breathing"],[51.24,"life,"],[51.76,"four"],[52.12,"floors"],[52.42,"of"],[52.6,"sound"],[52.86,"and"],[53.06,"soul"]]},{"t":53.56,"w":[[53.56,"Painters,"],[54.02,"musicians,"],[54.68,"theater"],[55.18,"heads,"],[55.64,"together"],[56.34,"making"],[56.78,"whole"]]},{"t":57.92,"w":[[57.92,"One-fifty"],[58.62,"First"],[59.18,"Avenue,"],[60.48,"where"],[60.68,"the"],[60.84,"school"],[61.42,"never"],[61.88,"died"]]},{"t":62.76,"w":[[62.76,"They"],[62.98,"swept"],[63.3,"out"],[63.46,"the"],[63.7,"desks"],[63.96,"and"],[64.16,"let"],[64.38,"the"],[64.6,"dreamers"],[65.18,"inside"]]},{"t":65.76,"w":[[65.76,"Two"],[65.98,"theaters"],[66.48,"humming,"],[67.58,"studios"],[68.32,"glowing"],[68.84,"at"],[69.22,"night"]]},{"t":69.74,"w":[[69.74,"A"],[69.92,"pulse"],[70.22,"in"],[70.4,"the"],[70.62,"building."],[71.2,"Inhale,"],[72.1,"Exhale,"],[72.76,"Alive"]]},{"t":73.2,"w":[[73.2,"One-fifty"],[73.62,"First"],[73.96,"Avenue,"],[75.26,"red"],[75.68,"brick"],[76.1,"standing"],[76.64,"tall"]]},{"t":77.06,"w":[[77.06,"From"],[77.3,"Primary"],[77.92,"School"],[78.5,"Twenty-Two"],[79.16,"to"],[79.28,"a"],[79.44,"downtown"],[80.34,"hall"]]},{"t":80.52,"w":[[80.52,"Survivors"],[81.28,"in"],[81.44,"New"],[81.72,"York,"],[82.42,"tenacity"],[83.44,"unreal"]]},{"t":84.24,"w":[[84.24,"The"],[84.38,"school"],[84.72,"that"],[84.96,"never"],[85.36,"stopped,"],[86.36,"you"],[86.52,"can"],[86.8,"hear"],[87.06,"it,"],[87.28,"you"],[87.46,"can"],[87.68,"feel"]]},{"t":88.14,"w":[[88.14,"Flung"],[88.48,"open"],[88.84,"the"],[89.06,"dressing"],[89.56,"room"],[89.8,"door"],[90.08,"in"],[90.28,"high"],[90.54,"heels,"],[90.96,"barely"],[91.34,"standing"]]},{"t":91.84,"w":[[91.84,"Language"],[92.34,"rhythmical"],[93.02,"and"],[93.22,"taut,"],[93.46,"precision"],[94.2,"was"],[94.4,"demanding"]]},{"t":95.08,"w":[[95.08,"Grief"],[95.34,"and"],[95.56,"comedy"],[96.24,"collide,"],[96.96,"death"],[97.18,"and"],[97.5,"irony"],[98.12,"entwined"]]},{"t":98.76,"w":[[98.76,"Monologues"],[99.5,"and"],[99.72,"maybe"],[100.16,"music"],[100.7,"echoing"],[101.28,"through"],[101.54,"the"],[101.76,"mind"]]},{"t":102.52,"w":[[102.52,"Avant-garde"],[103.18,"and"],[103.36,"fringe"],[103.62,"collide,"],[104.08,"from"],[104.32,"Dostoevsky"],[105.22,"saints"]]},{"t":105.92,"w":[[105.92,"To"],[106.1,"space"],[106.4,"cadets"],[106.86,"with"],[107.06,"planets"],[107.6,"in"],[107.8,"their"],[108.02,"heads,"],[108.48,"no"],[108.66,"restraints"]]},{"t":109.62,"w":[[109.62,"Accordion"],[110.12,"and"],[110.32,"bagpipes"],[110.8,"bounce"],[111.04,"off"],[111.24,"century-old"],[112.38,"walls"]]},{"t":112.86,"w":[[112.86,"While"],[113.1,"downtown"],[113.56,"hipsters"],[114.02,"pack"],[114.26,"the"],[114.5,"aisles"],[114.74,"in"],[114.96,"renovated"],[115.86,"halls"]]},{"t":117.02,"w":[[117.02,"One-fifty"],[117.7,"First"],[118.26,"Avenue,"],[119.58,"where"],[119.78,"the"],[119.92,"school"],[120.5,"never"],[120.94,"died"]]},{"t":121.84,"w":[[121.84,"They"],[122.04,"swept"],[122.36,"out"],[122.52,"the"],[122.76,"desks"],[123.02,"and"],[123.24,"let"],[123.46,"the"],[123.68,"dreamers"],[124.26,"inside"]]},{"t":124.84,"w":[[124.84,"Two"],[125.06,"theaters"],[125.54,"humming,"],[126.66,"studios"],[127.38,"glowing"],[127.92,"at"],[128.3,"night"]]},{"t":128.8,"w":[[128.8,"A"],[129.0,"pulse"],[129.28,"in"],[129.46,"the"],[129.7,"building."],[130.32,"Inhale,"],[131.14,"Exhale,"],[131.82,"Alive"]]},{"t":132.28,"w":[[132.28,"One-fifty"],[132.68,"First"],[133.04,"Avenue,"],[134.34,"red"],[134.76,"brick"],[135.18,"standing"],[135.72,"tall"]]},{"t":136.12,"w":[[136.12,"From"],[136.38,"Primary"],[137.0,"School"],[137.58,"Twenty-Two"],[138.22,"to"],[138.34,"a"],[138.5,"downtown"],[139.42,"hall"]]},{"t":139.64,"w":[[139.64,"Survivors"],[140.36,"in"],[140.54,"New"],[140.8,"York,"],[141.46,"tenacity"],[142.52,"unreal"]]},{"t":143.3,"w":[[143.3,"The"],[143.46,"school"],[143.78,"that"],[144.02,"never"],[144.44,"stopped,"],[145.44,"you"],[145.62,"can"],[145.9,"hear"],[146.14,"it,"],[146.38,"you"],[146.54,"can"],[146.78,"feel"]]},{"t":148.02,"w":[[148.02,"La"],[148.18,"Mama"],[148.48,"on"],[148.7,"Fourth"],[149.04,"Street,"],[149.34,"the"],[149.48,"Public"],[149.86,"round"],[150.02,"the"],[150.18,"corner"]]},{"t":150.56,"w":[[150.56,"P.S."],[151.12,"122"],[151.8,"on"],[151.98,"First"],[152.26,"and"],[152.44,"Ninth,"],[152.98,"the"],[153.12,"heart"],[153.36,"of"],[153.48,"the"],[153.66,"order"]]},{"t":154.42,"w":[[154.42,"New"],[154.6,"Year's"],[154.9,"poetry"],[155.38,"readings,"],[156.04,"Bowery"],[156.5,"clubs"],[156.84,"still"],[157.12,"there"]]},{"t":157.32,"w":[[157.32,"\"New"],[158.24,"York"],[158.5,"is"],[158.64,"a"],[158.78,"city"],[159.08,"of"],[159.2,"survivors,\""],[160.18,"breathe"],[160.48,"that"],[160.66,"in"],[160.78,"the"],[160.92,"air"]]},{"t":161.76,"w":[[161.76,"Six"],[162.04,"years"],[162.26,"of"],[162.38,"renovation,"],[163.2,"2018"],[163.82,"it"],[164.0,"gleams"]]},{"t":164.5,"w":[[164.5,"Two"],[164.66,"new"],[164.84,"theaters"],[165.22,"gleaming,"],[165.64,"roof"],[165.92,"deck"],[166.18,"touching"],[166.56,"dreams"]]},{"t":167.68,"w":[[167.68,"From"],[168.04,"1853"],[169.16,"a"],[169.28,"school"],[169.6,"marked"],[169.88,"on"],[170.0,"the"],[170.18,"map"]]},{"t":171.02,"w":[[171.02,"One"],[171.2,"hundred"],[171.58,"seventy"],[172.02,"years"],[172.34,"later,"],[172.96,"the"],[173.12,"legend's"],[173.54,"coming"],[173.88,"back"]]},{"t":176.1,"w":[[176.1,"One-fifty"],[176.76,"First"],[177.32,"Avenue."],[181.96,"Inhale."],[183.04,"Exhale."],[183.94,"Alive."]]},{"t":189.0,"w":[[189.0,"The"],[189.14,"school"],[189.48,"that"],[189.72,"never"],[190.1,"stopped."]]}]}], SCANS = {"Arrington, From Factories to Palaces (2022)":[{"f":"arrington-from-factories-to-palaces-2022-p-78.jpg","p":"78","q":true,"rec":false},{"f":"arrington-from-factories-to-palaces-2022-p-222.jpg","p":"222","q":false,"rec":false}],"Halliday, Zinester's Guide to NYC (2011)":[{"f":"halliday-zinesters-guide-to-nyc-2011-p-136.jpg","p":"136","q":true,"rec":false}],"Museyon Inc., Art+NYC (2011)":[{"f":"museyon-inc-art-nyc-2011-p-172.jpg","p":"172","q":false,"rec":false}],"Hamilton, The Best Things in New York are Free (1985)":[{"f":"hamilton-the-best-things-in-new-york-are-free-1985-p-454.jpg","p":"454","q":true,"rec":false},{"f":"hamilton-the-best-things-in-new-york-are-free-1985-p-140.jpg","p":"140","q":false,"rec":false}],"Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)":[{"f":"patterson-jews-a-peoples-history-of-the-lower-east-side-volume-ii-2012-p-357.jpg","p":"357","q":false,"rec":false},{"f":"patterson-jews-a-peoples-history-of-the-lower-east-side-volume-ii-2012-p-408.jpg","p":"408","q":false,"rec":false}],"Swacker, Out From Midtown (2019)":[{"f":"swacker-out-from-midtown-2019-p-103.jpg","p":"103","q":false,"rec":false}],"St Louis, Lonely Planet New York City (2016)":[{"f":"st-louis-lonely-planet-new-york-city-2016-p-125.jpg","p":"125","q":false,"rec":false},{"f":"st-louis-lonely-planet-new-york-city-2016-p-360.jpg","p":"360","q":false,"rec":false}],"Jackson, The Encyclopedia of New York (2010)":[{"f":"jackson-the-encyclopedia-of-new-york-2010-p-1047.jpg","p":"1047","q":true,"rec":false},{"f":"jackson-the-encyclopedia-of-new-york-2010-p-1046.jpg","p":"1046","q":false,"rec":false}],"Sietsema, Secret New York (1999)":[{"f":"sietsema-secret-new-york-1999-p-152.jpg","p":"152","q":true,"rec":false},{"f":"sietsema-secret-new-york-1999-p-151.jpg","p":"151","q":false,"rec":false}],"Kompanek, New York City Moon (2019)":[{"f":"kompanek-new-york-city-moon-2019-p-222.jpg","p":"222","q":true,"rec":false}],"Robinson, 1885 Robinson Atlas":[{"f":"robinson-atlas-1885-p-plate-8.jpg","p":"plate 8","q":true,"rec":false}],"Perris, 1853 Perris Maps":[{"f":"perris-maps-1853-p-plate-48.jpg","p":"plate 48","q":true,"rec":false}],"Unknown Author, Oasis Map":[{"f":"oasis-map-1920-p-1.jpg","p":"1","q":false,"rec":true}]}, ROWSRC = [["Unknown Author, Oasis Map"],["Arrington, From Factories to Palaces (2022)"],["Arrington, From Factories to Palaces (2022)"],["Halliday, Zinester's Guide to NYC (2011)"],["Museyon Inc., Art+NYC (2011)"],["Hamilton, The Best Things in New York are Free (1985)"],["Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)"],["Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)"],["Museyon Inc., Art+NYC (2011)"],["Swacker, Out From Midtown (2019)"],["Museyon Inc., Art+NYC (2011)"],["St Louis, Lonely Planet New York City (2016)"],[],["Robinson, 1885 Robinson Atlas"],["Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)"],["Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)"],["Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)"],["Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)"],["Village Voice, 31 January 1995"],["Village Voice, 31 January 1995"],["Jackson, The Encyclopedia of New York (2010)","Village Voice, 31 January 1995"],["Village Voice, 31 January 1995"],["Village Voice, 31 January 1995"],["Sietsema, Secret New York (1999)"],["Museyon Inc., Art+NYC (2011)"],["Swacker, Out From Midtown (2019)"],["Museyon Inc., Art+NYC (2011)"],["St Louis, Lonely Planet New York City (2016)"],[],["Robinson, 1885 Robinson Atlas"],["Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)"],["Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)"],["Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)"],["Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)"],["Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)"],["Patterson, Jews a Peoples History of the Lower East Side, Volume II (2012)"],["Kompanek, New York City Moon (2019)"],["St Louis, Lonely Planet New York City (2016)"],["Perris, 1853 Perris Maps"],["St Louis, Lonely Planet New York City (2016)"],["St Louis, Lonely Planet New York City (2016)"],[]], EXTRA = [{"f":"valentines-manual-1863-p-174.jpg","title":"Valentine's Manual (1863)","p":"174"},{"f":"manual-of-the-corporation-of-nyc-1870-p-225.jpg","title":"Manual of the Corporation of NYC (1870)","p":"225"},{"f":"the-new-york-theatre-sourcebook-1981-p-242.jpg","title":"The New York Theatre Sourcebook (1981)","p":"242"},{"f":"the-village-voice-18-september-2001-p-106.jpg","title":"The Village Voice, 18 September 2001","p":"106"},{"f":"the-cheap-bastards-guide-to-nyc-2002-p-14.jpg","title":"The Cheap Bastards' Guide to NYC (2002)","p":"14"},{"f":"new-york-precincts-2018-p-58.jpg","title":"New York Precincts (2018)","p":"58"},{"f":"fodors-new-york-city-2023-p-173.jpg","title":"Fodor's New York City (2023)","p":"173"},{"f":"fodors-new-york-city-2023-p-173-second-capture.jpg","title":"Fodor's New York City (2023)","p":"173 (second capture)"}];
+var WT = TAKES[0].wt;
+(function () {
+  var a = document.getElementById('a'),
+      tb = document.getElementById('tb'),
+      tbox = document.getElementById('tbox');
+  var rows = [].slice.call(tb.rows);
+  var cur = -1;
+
+  // The table and the panel beside it are given the same height, measured
+  // from where the grid actually starts rather than assumed at 72vh: the
+  // header above it changes height when the title wraps.
+  function fit() {
+    var top = document.querySelector('.chartgrid').getBoundingClientRect().top;
+    var h = Math.max(260, innerHeight - top - 54);
+    document.documentElement.style.setProperty('--ch', h + 'px');
+  }
+  fit();
+  addEventListener('resize', fit);
+
+  function railOff() {
+    rows.forEach(function (tr) {
+      tr.classList.remove('on');
+      [].forEach.call(tr.querySelectorAll('td.l .w'), function (s) {
+        s.classList.remove('sung', 'now');
+      });
+    });
+  }
+
+  a.addEventListener('timeupdate', function () {
+    var t = a.currentTime + 0.12;
+    var n = -1;
+    for (var i = 0; i < WT.length; i++) { if (WT[i].t <= t) n = i; else break; }
+    if (n !== cur) {
+      cur = n;
+      railOff();
+      if (n >= 0 && rows[n]) {
+        rows[n].classList.add('on');
+        showFor(ROWSRC[n] || []);
+        tbox.scrollTo({ top: rows[n].offsetTop - tbox.clientHeight / 2, behavior: 'smooth' });
+      }
+    }
+    if (n >= 0 && WT[n] && rows[n]) {
+      var ws = rows[n].querySelectorAll('td.l .w');
+      WT[n].w.forEach(function (pair, k) {
+        if (!ws[k]) return;
+        var at = pair[0];
+        ws[k].classList.toggle('sung', at <= t);
+        ws[k].classList.toggle('now', at <= t && (!WT[n].w[k + 1] || WT[n].w[k + 1][0] > t));
+      });
+    }
+  });
+
+  // ---- takes -------------------------------------------------------------
+  // Switching take swaps the recording and its timings together. The playhead
+  // is not carried across: the same line sits at a different second in each
+  // take, so keeping the position would put the rail on the wrong row.
+  var takesEl = document.getElementById('takes'),
+      barnote = document.getElementById('barnote'),
+      take = 0;
+  function paintTakes() {
+    [].forEach.call(takesEl.children, function (b, k) {
+      b.setAttribute('aria-checked', k === take ? 'true' : 'false');
+    });
+  }
+  function setTake(i, resume) {
+    if (i === take) return;
+    take = i;
+    WT = TAKES[i].wt;
+    cur = -1;
+    railOff();
+    a.pause();
+    a.src = TAKES[i].au;
+    a.load();
+    barnote.textContent = TAKES[i].bar;
+    paintTakes();
+    if (resume) a.play().catch(function () {});
+  }
+  if (TAKES.length > 1) {
+    takesEl.hidden = false;
+    barnote.hidden = true;        // each pill carries its own length already
+    TAKES.forEach(function (t, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.innerHTML = t.label + '<small>' + t.bar + '</small>';
+      b.addEventListener('click', function () { setTake(i, !a.paused); });
+      takesEl.appendChild(b);
+    });
+    paintTakes();
+  }
+
+  // ---- the source page panel -------------------------------------------
+  // A row names one or two works. Every page on file for them is shown, each
+  // labelled with its own page number, and the one I could confirm carries
+  // the quoted sentence is marked as such. Saying which page a sentence is
+  // on is the whole point of filing a leaf, so where a work has two pages
+  // and I could not tell, the panel shows both rather than picking.
+  var scansEl = document.getElementById('scans'), shown = null,
+      lb = document.getElementById('lb'), lbimg = document.getElementById('lbimg'),
+      lbcap = document.getElementById('lbcap');
+  function open_(src, cap) { lbimg.src = src; lbcap.innerHTML = cap; lb.hidden = false; }
+  function figure(file, label, carries, plate, record) {
+    var note = record
+      ? '<span class="record">the record of this citation, not a page of the map</span>'
+      : carries
+        ? '<span class="carries">' + (plate
+            ? 'the words quoted are lettered on this sheet'
+            : 'the quoted sentence is on this page') + '</span>'
+        : '';
+    return '<figure class="scan"><button type="button" aria-label="Enlarge">' +
+           '<img src="scans/' + file + '" alt="' + label + '"></button>' +
+           '<figcaption><em>' + label + '</em>' +
+           (note ? '<br>' + note : '') +
+           '</figcaption></figure>';
+  }
+  function showFor(srcs) {
+    var key = srcs.join('|');
+    if (key === shown) return;
+    shown = key;
+    // Three states, and they are different things. A line that cites nothing
+    // is not the same as a line whose source has no leaf, and a line with two
+    // sources where only one was supplied should say so rather than quietly
+    // showing the half it has.
+    if (!srcs.length) {
+      scansEl.innerHTML = '<div class="scanmiss"><strong>This line cites nothing</strong>' +
+        'No source is claimed for it, so there is no page to open.</div>';
+      return;
+    }
+    var have = srcs.filter(function (s) { return SCANS[s]; }),
+        lack = srcs.filter(function (s) { return !SCANS[s]; });
+    if (!have.length) {
+      scansEl.innerHTML = '<div class="scanmiss"><strong>No page on file</strong>' +
+        lack.join('<br>') +
+        '<br><br>The chart cites it; the leaf has not been supplied.</div>';
+      return;
+    }
+    var out = [];
+    have.forEach(function (s) {
+      SCANS[s].forEach(function (p) {
+        // A survey sheet is cited by plate; only a book takes "p."
+        var pl = /^(plate|sheet|map)\b/i.test(p.p);
+        out.push(figure(p.f, s + ', ' + (pl ? p.p : 'p.\u2009' + p.p), p.q, pl, p.rec));
+      });
+    });
+    if (lack.length) {
+      out.push('<div class="scanmiss" style="flex:0 0 150px"><strong>Also cited, no leaf</strong>' +
+               lack.join('<br>') + '</div>');
+    }
+    scansEl.innerHTML = out.join('');
+    [].forEach.call(scansEl.querySelectorAll('figure'), function (fig) {
+      fig.querySelector('button').addEventListener('click', function () {
+        open_(fig.querySelector('img').src, fig.querySelector('figcaption').innerHTML);
+      });
+    });
+  }
+  rows.forEach(function (tr) {
+    var n = +tr.dataset.n;
+    tr.addEventListener('mouseenter', function () { showFor(ROWSRC[n] || []); });
+  });
+  [].forEach.call(document.querySelectorAll('table.extra tr'), function (tr) {
+    tr.addEventListener('click', function () {
+      var e = EXTRA[+tr.dataset.x];
+      open_('scans/' + e.f, e.title + ', p.\u2009' + e.p);
+    });
+  });
+  lb.addEventListener('click', function (e) { if (e.target !== lbimg) lb.hidden = true; });
+  document.getElementById('lbx').addEventListener('click', function () { lb.hidden = true; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.hidden = true; });
+
+  rows.forEach(function (tr) {
+    function go() {
+      var n = +tr.dataset.n;
+      if (WT[n]) { a.currentTime = WT[n].t; a.play().catch(function () {}); }
+    }
+    tr.addEventListener('click', go);
+    tr.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
+    });
+  });
+
+  a.addEventListener('loadedmetadata', function () {
+    if (!isFinite(a.duration)) return;
+    var s = Math.round(a.duration);
+    document.getElementById('barnote').textContent =
+      Math.floor(s / 60) + ' min ' + (s % 60) + ' s';
+  });
+})();
+</script>
+</body>
+</html>
