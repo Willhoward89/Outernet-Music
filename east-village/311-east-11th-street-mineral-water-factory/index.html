@@ -1,0 +1,389 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>311 East 11th Street, Mineral Water Factory</title>
+<style>
+
+  :root{--bg:#0b0b0c;--panel:#141416;--fg:#f4f1ea;--dim:#6f6c66;--past:#a8a49c;
+        --accent:#ffb347;--line:#26262a;
+        --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+        --serif:Georgia,"Times New Roman",serif;color-scheme:dark}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans)}
+  main{max-width:1900px;margin:0 auto;
+       padding-block:16px 32px;
+       padding-left:max(16px,env(safe-area-inset-left,0px));
+       padding-right:max(16px,env(safe-area-inset-right,0px))}
+  header{margin-bottom:14px}
+  .titlerow{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  h1{margin:0;font-size:clamp(1.2rem,2.4vw,1.6rem);letter-spacing:.01em;text-wrap:balance}
+  .sub{color:var(--dim);font-size:.95rem}
+
+  .bar{margin-top:12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+       background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+  audio{flex:1 1 320px;min-width:260px;height:36px}
+  .barnote{color:var(--dim);font-size:.82rem}
+  /* Takes of the same song, not editions of it, so the control sits with the
+     transport rather than up with the language pills. It appears only where
+     there is more than one recording. */
+  .takes{display:inline-flex;gap:2px;padding:2px;
+         background:#141416;border:1px solid var(--line);border-radius:999px}
+  .takes button{appearance:none;border:0;background:none;cursor:pointer;font:inherit;
+         font-size:.74rem;letter-spacing:.02em;color:var(--dim);padding:4px 11px;
+         border-radius:999px;transition:background .15s,color .15s;white-space:nowrap}
+  .takes button:hover{color:var(--fg)}
+  .takes button[aria-checked="true"]{background:var(--accent);color:var(--bg);font-weight:600}
+  .takes button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .takes button small{display:block;font-size:.66rem;opacity:.72;font-weight:400}
+
+  .stage{display:block}
+  h2{font-size:1rem;margin:0}
+  .charthead{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px}
+  .chartnote{color:var(--dim);font-size:.82rem;margin:0;max-width:92ch;line-height:1.55}
+  .chartnote b{color:var(--accent);font-weight:600}
+  .tablebox{position:relative;overflow:auto;max-height:var(--ch,72vh);scroll-behavior:smooth;
+            scrollbar-width:thin;scrollbar-color:#333 transparent;
+            border:1px solid var(--line);border-radius:10px}
+  table.chart{border-collapse:collapse;width:100%;min-width:680px;font-size:.88rem;line-height:1.45}
+  .chart th{position:sticky;top:0;z-index:1;background:var(--panel);text-align:left;
+            font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--dim);
+            font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .chart td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--past)}
+  .chart tr:last-child td{border-bottom:0}
+  .chart td.n{color:var(--accent);font-variant-numeric:tabular-nums;width:3em;opacity:.8}
+  .chart td.sec{white-space:nowrap;color:var(--dim);font-size:.78rem;width:1%}
+  .chart td.l{color:var(--fg);font-weight:600;min-width:190px}
+  .chart td.q{font-family:var(--serif);font-style:italic;color:var(--fg);min-width:200px}
+  .chart td.r .sr{display:inline-block}
+  .chart td.r .s-survey{color:var(--accent);opacity:.85}
+  .chart td.r .s-press{font-style:italic}
+  .chart tbody tr.bare td.l{color:var(--past)}
+  .chart td.r{min-width:150px;hyphens:auto}
+  .chart td .nosrc{color:var(--dim);font-style:italic;font-weight:400}
+  .chart td.q .nosrc{font-family:var(--sans)}
+  .chart tbody tr{cursor:pointer;transition:background .2s}
+  .chart tbody tr:hover{background:rgba(255,255,255,.03)}
+  .chart tbody tr.on{background:rgba(255,179,71,.11);box-shadow:inset 3px 0 0 var(--accent)}
+  .chart tbody tr.on td{color:var(--fg)}
+  .chart tr:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .chartgrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,34vw,620px);
+             gap:14px;align-items:start}
+  .scans{height:var(--ch,72vh);background:var(--panel);border:1px solid var(--line);
+         border-radius:10px;padding:10px;display:flex;gap:10px;min-width:0;overflow:hidden}
+  .scanidle{margin:auto;color:var(--dim);font-size:.9rem;text-align:center;max-width:34ch;line-height:1.6}
+  .scan{flex:1 1 0;min-width:0;margin:0;display:flex;flex-direction:column;gap:6px;
+        animation:scanin .45s ease both}
+  .scan button{flex:1;min-height:0;padding:0;border:0;background:#0a0a0b;border-radius:6px;
+               cursor:zoom-in;overflow:hidden;display:block}
+  .scan img{width:100%;height:100%;object-fit:contain;display:block}
+  .scan figcaption{font-size:.72rem;color:var(--past);line-height:1.35}
+  .scan figcaption em{color:var(--fg);font-style:normal}
+  .scan figcaption .carries{color:var(--accent)}
+  /* Not every leaf is a page of the work. Where what is filed is the
+     archive's own record of the citation, the caption has to say so, and
+     it is not an affirmation, so it does not take the accent. */
+  .scan figcaption .record{color:var(--dim);font-style:italic}
+  .scanmiss{margin:auto;text-align:center;color:var(--dim);font-size:.82rem;line-height:1.55;padding:0 8px}
+  .scanmiss strong{display:block;color:var(--past);font-weight:600;margin-bottom:5px}
+  @keyframes scanin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .lb{position:fixed;inset:0;z-index:50;background:rgba(5,5,6,.93);display:flex;
+      flex-direction:column;align-items:center;justify-content:center;gap:10px;
+      padding:16px;cursor:zoom-out}
+  .lb[hidden]{display:none}
+  .lb img{max-width:100%;max-height:calc(100% - 70px);object-fit:contain;border-radius:4px}
+  .lbcap{color:var(--past);font-size:.85rem;text-align:center}
+  .lbcap em{color:var(--fg);font-style:normal}
+  .lbx{position:absolute;top:12px;right:12px;background:var(--panel);color:var(--fg);
+       border:1px solid var(--line);border-radius:6px;padding:6px 12px;font:inherit;
+       font-size:.85rem;cursor:pointer}
+  table.extra{border-collapse:collapse;width:100%;font-size:.86rem;margin-top:10px}
+  table.extra td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);color:var(--past)}
+  table.extra tr{cursor:pointer}
+  table.extra tr:hover{background:rgba(255,255,255,.03)}
+  table.extra td.r{color:var(--dim);white-space:nowrap;width:1%}
+  .gaps{margin:10px 0 0;padding-left:1.1em;color:var(--past);font-size:.86rem;line-height:1.7}
+  .gaps li{margin:0 0 2px}
+  .scanidle b{display:block;color:var(--past);font-weight:600;margin-bottom:6px}
+  .scanidle code{color:var(--accent);opacity:.75;font-size:.92em}
+
+  /* the words inside the line being sung */
+  .chart td.l .w{transition:color .12s}
+  .chart tr.on td.l{color:rgba(244,241,234,.42)}
+  .chart tr.on td.l .w.sung{color:var(--fg)}
+  .chart tr.on td.l .w.now{color:var(--accent);text-shadow:0 0 14px rgba(255,179,71,.5)}
+
+  .sechead td{background:#101012;color:var(--dim);font-size:.68rem;letter-spacing:.14em;
+              text-transform:uppercase;font-weight:600;padding:7px 12px;
+              border-bottom:1px solid var(--line)}
+  .sechead{cursor:default}
+  .sechead:hover{background:#101012!important}
+
+  footer{color:var(--dim);font-size:.85rem;margin-top:28px;text-align:center}
+  @media (max-width:1100px){
+    .chartgrid{grid-template-columns:minmax(0,1fr)}
+    .scans{height:auto;min-height:150px}
+  }
+  @media (max-width:880px){
+    .tablebox{max-height:64vh!important}
+  }
+  @media (prefers-reduced-motion:reduce){.tablebox{scroll-behavior:auto}}
+  .scan figcaption .read{color:var(--past);font-style:italic}
+  .scan figcaption .soft{color:var(--dim);font-style:italic}
+  .scan figcaption .record{color:var(--dim);font-style:italic}
+  .plate{color:var(--dim)}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="titlerow">
+      <h1>311 East 11th Street, Mineral Water Factory</h1>
+      <div class="sub">311 East 11th Street</div>
+    </div>
+    <div class="bar">
+      <audio id="a" controls preload="metadata" src="assets/media/take1.mp3"></audio>
+      <div class="takes" id="takes" role="radiogroup" aria-label="Take" hidden></div>
+      <span class="barnote" id="barnote">2 min 22 s</span>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div class="charthead">
+      <h2 id="ch">Citation chart</h2>
+      <p class="chartnote" id="chartnote">Every line of the song, in order: 44 sung lines, 32 of them carrying a source, drawing on 10 works &mdash; 9 of them survey sheets rather than books, which makes this the most map-drawn page in the archive. The chorus comes round twice and each singing gets its own row. <b>12 rows carry no quote</b>, and the table declares every one of them an artistic line rather than leaving it unexplained &mdash; they are the refrain and the outro, the song talking about itself. The current line reads along in place; tap any row to jump the track to it.</p>
+    </div>
+    <div class="chartgrid">
+      <div class="tablebox" id="tbox">
+        <table class="chart">
+          <thead><tr><th>#</th><th>Section</th><th>Lyric</th><th>Supporting quote</th><th>Source</th></tr></thead>
+          <tbody id="tb">
+<tr tabindex="0" data-n="0"><td class="n">1</td><td class="sec">Verse one</td><td class="l"><span class="w">Eighteen</span> <span class="w">fifteen,</span> <span class="w">they</span> <span class="w">called</span> <span class="w">it</span> <span class="w">sacred</span> <span class="w">ground</span></td><td class="q"><span class="qt">In the 1815 Blue Book, on 311 East 11th Street, there is written &#x27;St. Marks Cemetary&#x27; as well as reference to 0 Structures.</span></td><td class="r"><span class="sr s-survey">1815 Blue Book</span></td></tr>
+<tr tabindex="0" data-n="1"><td class="n">2</td><td class="sec">Verse one</td><td class="l"><span class="w">St.</span> <span class="w">Marks</span> <span class="w">Cemetery,</span> <span class="w">the</span> <span class="w">dead</span> <span class="w">lay</span> <span class="w">down</span></td><td class="q"><span class="qt">In the 1815 Blue Book, on 311 East 11th Street, there is written &#x27;St. Marks Cemetary&#x27; as well as reference to 0 Structures.</span></td><td class="r"><span class="sr s-survey">1815 Blue Book</span></td></tr>
+<tr tabindex="0" data-n="2"><td class="n">3</td><td class="sec">Verse one</td><td class="l"><span class="w">Fifty-three</span> <span class="w">rolls</span> <span class="w">by,</span> <span class="w">mineral</span> <span class="w">water</span> <span class="w">flows</span></td><td class="q"><span class="qt">In the 1853 Perris Maps, on 311 East 11th Street, there is written &#x27;Mineral Water Factory&#x27; as well as reference to 0 Structures.</span></td><td class="r"><span class="sr s-survey">1853 Perris Maps</span></td></tr>
+<tr tabindex="0" data-n="3"><td class="n">4</td><td class="sec">Verse one</td><td class="l"><span class="w">Mineral</span> <span class="w">Water</span> <span class="w">Factory,</span> <span class="w">that&#x27;s</span> <span class="w">how</span> <span class="w">the</span> <span class="w">story</span> <span class="w">goes</span></td><td class="q"><span class="qt">In the 1853 Perris Maps, on 311 East 11th Street, there is written &#x27;Mineral Water Factory&#x27; as well as reference to 0 Structures.</span></td><td class="r"><span class="sr s-survey">1853 Perris Maps</span></td></tr>
+<tr tabindex="0" data-n="4"><td class="n">5</td><td class="sec">Verse one</td><td class="l"><span class="w">Sixty-seven,</span> <span class="w">Spa</span> <span class="w">Brewery</span> <span class="w">on</span> <span class="w">the</span> <span class="w">rise</span></td><td class="q"><span class="qt">In the 1867 Dripps Plan, on 311 East 11th Street, there is written &#x27;Spa brewery&#x27; as well as reference to 0 Structures.</span></td><td class="r"><span class="sr s-survey">1867 Dripps Plan</span></td></tr>
+<tr tabindex="0" data-n="5"><td class="n">6</td><td class="sec">Verse one</td><td class="l"><span class="w">Bubbles</span> <span class="w">and</span> <span class="w">barrels</span> <span class="w">underneath</span> <span class="w">Manhattan</span> <span class="w">skies</span></td><td class="q"><span class="qt">In the 1867 Dripps Plan, on 311 East 11th Street, there is written &#x27;Spa brewery&#x27; as well as reference to 0 Structures.</span></td><td class="r"><span class="sr s-survey">1867 Dripps Plan</span></td></tr>
+<tr tabindex="0" data-n="6"><td class="n">7</td><td class="sec">Verse one</td><td class="l"><span class="w">Eighteen</span> <span class="w">eighty-five,</span> <span class="w">H.W.</span> <span class="w">Briches</span> <span class="w">in</span> <span class="w">the</span> <span class="w">game</span></td><td class="q"><span class="qt">In the 1885 Robinson Atlas, on 311 East 11th Street, there is written &#x27;H.W. Briches Segar Boxes&#x27; as well as reference to 1 Structure; a brick building.</span></td><td class="r"><span class="sr s-survey">1885 Robinson Atlas</span></td></tr>
+<tr tabindex="0" data-n="7"><td class="n">8</td><td class="sec">Verse one</td><td class="l"><span class="w">Segar</span> <span class="w">boxes</span> <span class="w">stacked</span> <span class="w">up,</span> <span class="w">carving</span> <span class="w">out</span> <span class="w">his</span> <span class="w">name</span></td><td class="q"><span class="qt">In the 1885 Robinson Atlas, on 311 East 11th Street, there is written &#x27;H.W. Briches Segar Boxes&#x27; as well as reference to 1 Structure; a brick building.</span></td><td class="r"><span class="sr s-survey">1885 Robinson Atlas</span></td></tr>
+<tr tabindex="0" data-n="8"><td class="n">9</td><td class="sec">Chorus</td><td class="l"><span class="w">311</span> <span class="w">East</span> <span class="w">11th,</span> <span class="w">bricks</span> <span class="w">laid</span> <span class="w">deep</span></td><td class="q"><span class="qt">In the 1897 Bromleys Atlas, on 311 East 11th Street, there is written &#x27;Saw Mill&#x27; as well as reference to 1 Structure; a 3 story brick building.</span></td><td class="r"><span class="sr s-survey">1897 Bromleys Atlas</span></td></tr>
+<tr tabindex="0" data-n="9" class="bare"><td class="n">10</td><td class="sec">Chorus</td><td class="l"><span class="w">Every</span> <span class="w">corner</span> <span class="w">got</span> <span class="w">a</span> <span class="w">story,</span> <span class="w">every</span> <span class="w">wall</span> <span class="w">got</span> <span class="w">receipts</span></td><td class="q"><span class="nosrc">no document source &mdash; an artistic line</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="10"><td class="n">11</td><td class="sec">Chorus</td><td class="l"><span class="w">From</span> <span class="w">the</span> <span class="w">grave</span> <span class="w">to</span> <span class="w">the</span> <span class="w">grind,</span> <span class="w">from</span> <span class="w">the</span> <span class="w">brewery</span> <span class="w">to</span> <span class="w">the</span> <span class="w">street</span></td><td class="q"><span class="qt">In the 1815 Blue Book, on 311 East 11th Street, there is written &#x27;St. Marks Cemetary&#x27; as well as reference to 0 Structures.</span><br><br><span class="qt">In the 1867 Dripps Plan, on 311 East 11th Street, there is written &#x27;Spa brewery&#x27; as well as reference to 0 Structures.</span></td><td class="r"><span class="sr s-survey">1815 Blue Book</span><br><br><span class="sr s-survey">1867 Dripps Plan</span></td></tr>
+<tr tabindex="0" data-n="11"><td class="n">12</td><td class="sec">Chorus</td><td class="l"><span class="w">Three</span> <span class="w">stories</span> <span class="w">tall</span> <span class="w">and</span> <span class="w">the</span> <span class="w">block</span> <span class="w">won&#x27;t</span> <span class="w">sleep</span></td><td class="q"><span class="qt">In the 1916 Atlas of the Borough of Manhattan, on 311 East 11th Street, there is reference to 1 Structure; a 3 story brick building.</span></td><td class="r"><span class="sr s-survey">1916 Atlas of the Borough of Manhattan</span></td></tr>
+<tr tabindex="0" data-n="12" class="bare"><td class="n">13</td><td class="sec">Chorus</td><td class="l"><span class="w">311</span> <span class="w">East</span> <span class="w">11th,</span> <span class="w">time</span> <span class="w">don&#x27;t</span> <span class="w">stop</span></td><td class="q"><span class="nosrc">no document source &mdash; an artistic line</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="13"><td class="n">14</td><td class="sec">Chorus</td><td class="l"><span class="w">Saw</span> <span class="w">mills</span> <span class="w">to</span> <span class="w">garages,</span> <span class="w">always</span> <span class="w">at</span> <span class="w">the</span> <span class="w">top</span></td><td class="q"><span class="qt">In the 1897 Bromleys Atlas, on 311 East 11th Street, there is written &#x27;Saw Mill&#x27; as well as reference to 1 Structure; a 3 story brick building.</span><br><br><span class="qt">In the 1930 Land Book of the Borough of Manhattan, on 311 East 11th Street, there is written &#x27;Garage&#x27; as well as reference to 1 Structure; a 3 story Building.</span></td><td class="r"><span class="sr s-survey">1897 Bromleys Atlas</span><br><br><span class="sr s-survey">1930 Land Book of the Borough of Manhattan</span></td></tr>
+<tr tabindex="0" data-n="14" class="bare"><td class="n">15</td><td class="sec">Chorus</td><td class="l"><span class="w">Change</span> <span class="w">is</span> <span class="w">the</span> <span class="w">only</span> <span class="w">thing</span> <span class="w">that&#x27;s</span> <span class="w">carved</span> <span class="w">in</span> <span class="w">stone</span></td><td class="q"><span class="nosrc">no document source &mdash; an artistic line</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="15" class="bare"><td class="n">16</td><td class="sec">Chorus</td><td class="l"><span class="w">311</span> <span class="w">East</span> <span class="w">11th,</span> <span class="w">this</span> <span class="w">block</span> <span class="w">is</span> <span class="w">home</span></td><td class="q"><span class="nosrc">no document source &mdash; an artistic line</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="16"><td class="n">17</td><td class="sec">Verse two</td><td class="l"><span class="w">Eighteen</span> <span class="w">ninety-seven,</span> <span class="w">the</span> <span class="w">Saw</span> <span class="w">Mill</span> <span class="w">starts</span> <span class="w">to</span> <span class="w">spin</span></td><td class="q"><span class="qt">In the 1897 Bromleys Atlas, on 311 East 11th Street, there is written &#x27;Saw Mill&#x27; as well as reference to 1 Structure; a 3 story brick building.</span></td><td class="r"><span class="sr s-survey">1897 Bromleys Atlas</span></td></tr>
+<tr tabindex="0" data-n="17"><td class="n">18</td><td class="sec">Verse two</td><td class="l"><span class="w">Three-story</span> <span class="w">brick</span> <span class="w">building,</span> <span class="w">let</span> <span class="w">the</span> <span class="w">work</span> <span class="w">begin</span></td><td class="q"><span class="qt">In the 1897 Bromleys Atlas, on 311 East 11th Street, there is written &#x27;Saw Mill&#x27; as well as reference to 1 Structure; a 3 story brick building.</span></td><td class="r"><span class="sr s-survey">1897 Bromleys Atlas</span></td></tr>
+<tr tabindex="0" data-n="18"><td class="n">19</td><td class="sec">Verse two</td><td class="l"><span class="w">Nineteen</span> <span class="w">sixteen,</span> <span class="w">same</span> <span class="w">brick</span> <span class="w">stands</span> <span class="w">tall</span></td><td class="q"><span class="qt">In the 1916 Atlas of the Borough of Manhattan, on 311 East 11th Street, there is reference to 1 Structure; a 3 story brick building.</span></td><td class="r"><span class="sr s-survey">1916 Atlas of the Borough of Manhattan</span></td></tr>
+<tr tabindex="0" data-n="19"><td class="n">20</td><td class="sec">Verse two</td><td class="l"><span class="w">Atlas</span> <span class="w">got</span> <span class="w">it</span> <span class="w">documented,</span> <span class="w">never</span> <span class="w">gonna</span> <span class="w">fall</span></td><td class="q"><span class="qt">In the 1916 Atlas of the Borough of Manhattan, on 311 East 11th Street, there is reference to 1 Structure; a 3 story brick building.</span></td><td class="r"><span class="sr s-survey">1916 Atlas of the Borough of Manhattan</span></td></tr>
+<tr tabindex="0" data-n="20"><td class="n">21</td><td class="sec">Verse two</td><td class="l"><span class="w">Nineteen</span> <span class="w">thirty,</span> <span class="w">they</span> <span class="w">flipped</span> <span class="w">it</span> <span class="w">to</span> <span class="w">a</span> <span class="w">Garage</span></td><td class="q"><span class="qt">In the 1930 Land Book of the Borough of Manhattan, on 311 East 11th Street, there is written &#x27;Garage&#x27; as well as reference to 1 Structure; a 3 story Building.</span></td><td class="r"><span class="sr s-survey">1930 Land Book of the Borough of Manhattan</span></td></tr>
+<tr tabindex="0" data-n="21"><td class="n">22</td><td class="sec">Verse two</td><td class="l"><span class="w">Parked</span> <span class="w">the</span> <span class="w">century&#x27;s</span> <span class="w">hustle</span> <span class="w">behind</span> <span class="w">that</span> <span class="w">facade</span></td><td class="q"><span class="qt">In the 1930 Land Book of the Borough of Manhattan, on 311 East 11th Street, there is written &#x27;Garage&#x27; as well as reference to 1 Structure; a 3 story Building.</span></td><td class="r"><span class="sr s-survey">1930 Land Book of the Borough of Manhattan</span></td></tr>
+<tr tabindex="0" data-n="22"><td class="n">23</td><td class="sec">Verse two</td><td class="l"><span class="w">Fifty-five</span> <span class="w">comes</span> <span class="w">around,</span> <span class="w">elevator</span> <span class="w">in</span> <span class="w">place</span></td><td class="q"><span class="qt">In the 1955 Manhattan Land Book, on 311 East 11th Street, there is reference to 1 structures; 3 Story Brick or Stone or Concrete building with Elevator.</span></td><td class="r"><span class="sr s-survey">1955 Manhattan Land Book</span></td></tr>
+<tr tabindex="0" data-n="23"><td class="n">24</td><td class="sec">Verse two</td><td class="l"><span class="w">Stone</span> <span class="w">and</span> <span class="w">concrete</span> <span class="w">rising,</span> <span class="w">a</span> <span class="w">brand</span> <span class="w">new</span> <span class="w">face</span></td><td class="q"><span class="qt">In the 1955 Manhattan Land Book, on 311 East 11th Street, there is reference to 1 structures; 3 Story Brick or Stone or Concrete building with Elevator.</span></td><td class="r"><span class="sr s-survey">1955 Manhattan Land Book</span></td></tr>
+<tr tabindex="0" data-n="24"><td class="n">25</td><td class="sec">Chorus</td><td class="l"><span class="w">311</span> <span class="w">East</span> <span class="w">11th,</span> <span class="w">bricks</span> <span class="w">laid</span> <span class="w">deep</span></td><td class="q"><span class="qt">In the 1897 Bromleys Atlas, on 311 East 11th Street, there is written &#x27;Saw Mill&#x27; as well as reference to 1 Structure; a 3 story brick building.</span></td><td class="r"><span class="sr s-survey">1897 Bromleys Atlas</span></td></tr>
+<tr tabindex="0" data-n="25" class="bare"><td class="n">26</td><td class="sec">Chorus</td><td class="l"><span class="w">Every</span> <span class="w">corner</span> <span class="w">got</span> <span class="w">a</span> <span class="w">story,</span> <span class="w">every</span> <span class="w">wall</span> <span class="w">got</span> <span class="w">receipts</span></td><td class="q"><span class="nosrc">no document source &mdash; an artistic line</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="26"><td class="n">27</td><td class="sec">Chorus</td><td class="l"><span class="w">From</span> <span class="w">the</span> <span class="w">grave</span> <span class="w">to</span> <span class="w">the</span> <span class="w">grind,</span> <span class="w">from</span> <span class="w">the</span> <span class="w">brewery</span> <span class="w">to</span> <span class="w">the</span> <span class="w">street</span></td><td class="q"><span class="qt">In the 1815 Blue Book, on 311 East 11th Street, there is written &#x27;St. Marks Cemetary&#x27; as well as reference to 0 Structures.</span><br><br><span class="qt">In the 1867 Dripps Plan, on 311 East 11th Street, there is written &#x27;Spa brewery&#x27; as well as reference to 0 Structures.</span></td><td class="r"><span class="sr s-survey">1815 Blue Book</span><br><br><span class="sr s-survey">1867 Dripps Plan</span></td></tr>
+<tr tabindex="0" data-n="27"><td class="n">28</td><td class="sec">Chorus</td><td class="l"><span class="w">Three</span> <span class="w">stories</span> <span class="w">tall</span> <span class="w">and</span> <span class="w">the</span> <span class="w">block</span> <span class="w">won&#x27;t</span> <span class="w">sleep</span></td><td class="q"><span class="qt">In the 1916 Atlas of the Borough of Manhattan, on 311 East 11th Street, there is reference to 1 Structure; a 3 story brick building.</span></td><td class="r"><span class="sr s-survey">1916 Atlas of the Borough of Manhattan</span></td></tr>
+<tr tabindex="0" data-n="28" class="bare"><td class="n">29</td><td class="sec">Chorus</td><td class="l"><span class="w">311</span> <span class="w">East</span> <span class="w">11th,</span> <span class="w">time</span> <span class="w">don&#x27;t</span> <span class="w">stop</span></td><td class="q"><span class="nosrc">no document source &mdash; an artistic line</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="29"><td class="n">30</td><td class="sec">Chorus</td><td class="l"><span class="w">Saw</span> <span class="w">mills</span> <span class="w">to</span> <span class="w">garages,</span> <span class="w">always</span> <span class="w">at</span> <span class="w">the</span> <span class="w">top</span></td><td class="q"><span class="qt">In the 1897 Bromleys Atlas, on 311 East 11th Street, there is written &#x27;Saw Mill&#x27; as well as reference to 1 Structure; a 3 story brick building.</span><br><br><span class="qt">In the 1930 Land Book of the Borough of Manhattan, on 311 East 11th Street, there is written &#x27;Garage&#x27; as well as reference to 1 Structure; a 3 story Building.</span></td><td class="r"><span class="sr s-survey">1897 Bromleys Atlas</span><br><br><span class="sr s-survey">1930 Land Book of the Borough of Manhattan</span></td></tr>
+<tr tabindex="0" data-n="30" class="bare"><td class="n">31</td><td class="sec">Chorus</td><td class="l"><span class="w">Change</span> <span class="w">is</span> <span class="w">the</span> <span class="w">only</span> <span class="w">thing</span> <span class="w">that&#x27;s</span> <span class="w">carved</span> <span class="w">in</span> <span class="w">stone</span></td><td class="q"><span class="nosrc">no document source &mdash; an artistic line</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="31" class="bare"><td class="n">32</td><td class="sec">Chorus</td><td class="l"><span class="w">311</span> <span class="w">East</span> <span class="w">11th,</span> <span class="w">this</span> <span class="w">block</span> <span class="w">is</span> <span class="w">home</span></td><td class="q"><span class="nosrc">no document source &mdash; an artistic line</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="32"><td class="n">33</td><td class="sec">Bridge</td><td class="l"><span class="w">Kinney</span> <span class="w">System</span> <span class="w">parked</span> <span class="w">it</span> <span class="w">here</span> <span class="w">in</span> <span class="w">ninety-eight</span></td><td class="q"><span class="qt">PARKING GMC, 144 E. 17th St. (bet. Irving Place &amp; 3rd Ave.) Kinney System, 311 E. 11th St. (bet. 1st &amp; 2nd Aves.)</span></td><td class="r"><span class="sr s-book">Seats (1998)</span></td></tr>
+<tr tabindex="0" data-n="33"><td class="n">34</td><td class="sec">Bridge</td><td class="l"><span class="w">Taxi</span> <span class="w">directions,</span> <span class="w">M101,</span> <span class="w">don&#x27;t</span> <span class="w">be</span> <span class="w">late</span></td><td class="q"><span class="qt">TAXI DIRECTIONS: 3rd Ave. two way (bet. 13th &amp; 14th Sts.) ... BUS M1A, M101, M202</span></td><td class="r"><span class="sr s-book">Seats (1998)</span></td></tr>
+<tr tabindex="0" data-n="34"><td class="n">35</td><td class="sec">Bridge</td><td class="l"><span class="w">L</span> <span class="w">to</span> <span class="w">3rd</span> <span class="w">Ave,</span> <span class="w">4,</span> <span class="w">5,</span> <span class="w">6</span> <span class="w">uptown</span></td><td class="q"><span class="qt">SUBWAYS L to 3rd Ave. 4,5,6,N,R to 14th St.</span></td><td class="r"><span class="sr s-book">Seats (1998)</span></td></tr>
+<tr tabindex="0" data-n="35" class="bare"><td class="n">36</td><td class="sec">Bridge</td><td class="l"><span class="w">Every</span> <span class="w">generation</span> <span class="w">passing</span> <span class="w">through</span> <span class="w">this</span> <span class="w">common</span> <span class="w">ground</span></td><td class="q"><span class="nosrc">no document source &mdash; an artistic line</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="36"><td class="n">37</td><td class="sec">Bridge</td><td class="l"><span class="w">Cemetery</span> <span class="w">to</span> <span class="w">factory,</span> <span class="w">brewery</span> <span class="w">to</span> <span class="w">mill</span></td><td class="q"><span class="qt">In the 1815 Blue Book, on 311 East 11th Street, there is written &#x27;St. Marks Cemetary&#x27; as well as reference to 0 Structures.</span><br><br><span class="qt">In the 1853 Perris Maps, on 311 East 11th Street, there is written &#x27;Mineral Water Factory&#x27; as well as reference to 0 Structures.</span><br><br><span class="qt">In the 1867 Dripps Plan, on 311 East 11th Street, there is written &#x27;Spa brewery&#x27; as well as reference to 0 Structures.</span><br><br><span class="qt">In the 1897 Bromleys Atlas, on 311 East 11th Street, there is written &#x27;Saw Mill&#x27; as well as reference to 1 Structure; a 3 story brick building.</span></td><td class="r"><span class="sr s-survey">1815 Blue Book</span><br><br><span class="sr s-survey">1853 Perris Maps</span><br><br><span class="sr s-survey">1867 Dripps Plan</span><br><br><span class="sr s-survey">1897 Bromleys Atlas</span></td></tr>
+<tr tabindex="0" data-n="37"><td class="n">38</td><td class="sec">Bridge</td><td class="l"><span class="w">Garage</span> <span class="w">to</span> <span class="w">parking</span> <span class="w">lot,</span> <span class="w">the</span> <span class="w">block</span> <span class="w">got</span> <span class="w">will</span></td><td class="q"><span class="qt">In the 1930 Land Book of the Borough of Manhattan, on 311 East 11th Street, there is written &#x27;Garage&#x27; as well as reference to 1 Structure; a 3 story Building.</span><br><br><span class="qt">PARKING GMC, 144 E. 17th St. (bet. Irving Place &amp; 3rd Ave.) Kinney System, 311 E. 11th St. (bet. 1st &amp; 2nd Aves.)</span></td><td class="r"><span class="sr s-survey">1930 Land Book of the Borough of Manhattan</span><br><br><span class="sr s-book">Seats (1998)</span></td></tr>
+<tr tabindex="0" data-n="38"><td class="n">39</td><td class="sec">Bridge</td><td class="l"><span class="w">Two</span> <span class="w">thousand</span> <span class="w">and</span> <span class="w">eight,</span> <span class="w">a</span> <span class="w">new</span> <span class="w">build</span> <span class="w">takes</span> <span class="w">the</span> <span class="w">throne</span></td><td class="q"><span class="qt">Was built in 2008.</span></td><td class="r"><span class="sr s-survey">Oasis Map</span></td></tr>
+<tr tabindex="0" data-n="39" class="bare"><td class="n">40</td><td class="sec">Bridge</td><td class="l"><span class="w">But</span> <span class="w">the</span> <span class="w">history</span> <span class="w">runs</span> <span class="w">deeper</span> <span class="w">than</span> <span class="w">the</span> <span class="w">steel</span> <span class="w">and</span> <span class="w">stone</span></td><td class="q"><span class="nosrc">no document source &mdash; an artistic line</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="40" class="bare"><td class="n">41</td><td class="sec">Outro</td><td class="l"><span class="w">311,</span> <span class="w">bricks</span> <span class="w">laid</span> <span class="w">deep</span></td><td class="q"><span class="nosrc">no document source &mdash; an artistic line</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="41" class="bare"><td class="n">42</td><td class="sec">Outro</td><td class="l"><span class="w">The</span> <span class="w">maps</span> <span class="w">don&#x27;t</span> <span class="w">lie</span> <span class="w">and</span> <span class="w">the</span> <span class="w">block</span> <span class="w">don&#x27;t</span> <span class="w">sleep</span></td><td class="q"><span class="nosrc">no document source &mdash; an artistic line</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="42"><td class="n">43</td><td class="sec">Outro</td><td class="l"><span class="w">St.</span> <span class="w">Marks</span> <span class="w">to</span> <span class="w">the</span> <span class="w">Saw</span> <span class="w">Mill,</span> <span class="w">mineral</span> <span class="w">to</span> <span class="w">the</span> <span class="w">brew</span></td><td class="q"><span class="qt">In the 1815 Blue Book, on 311 East 11th Street, there is written &#x27;St. Marks Cemetary&#x27; as well as reference to 0 Structures.</span><br><br><span class="qt">In the 1897 Bromleys Atlas, on 311 East 11th Street, there is written &#x27;Saw Mill&#x27; as well as reference to 1 Structure; a 3 story brick building.</span><br><br><span class="qt">In the 1853 Perris Maps, on 311 East 11th Street, there is written &#x27;Mineral Water Factory&#x27; as well as reference to 0 Structures.</span><br><br><span class="qt">In the 1867 Dripps Plan, on 311 East 11th Street, there is written &#x27;Spa brewery&#x27; as well as reference to 0 Structures.</span></td><td class="r"><span class="sr s-survey">1815 Blue Book</span><br><br><span class="sr s-survey">1897 Bromleys Atlas</span><br><br><span class="sr s-survey">1853 Perris Maps</span><br><br><span class="sr s-survey">1867 Dripps Plan</span></td></tr>
+<tr tabindex="0" data-n="43"><td class="n">44</td><td class="sec">Outro</td><td class="l"><span class="w">Three</span> <span class="w">stories</span> <span class="w">standing</span> <span class="w">tall,</span> <span class="w">this</span> <span class="w">one&#x27;s</span> <span class="w">for</span> <span class="w">you.</span></td><td class="q"><span class="qt">In the 1916 Atlas of the Borough of Manhattan, on 311 East 11th Street, there is reference to 1 Structure; a 3 story brick building.</span></td><td class="r"><span class="sr s-survey">1916 Atlas of the Borough of Manhattan</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <aside class="scans" id="scans">
+        <p class="scanidle">The sheet behind each citation appears here as the
+          song reaches it. Hover any row to call one up.</p>
+      </aside>
+    </div>
+  </div>
+
+  <div class="stage" style="margin-top:34px">
+    <div class="charthead"><h2>What is on each sheet</h2></div>
+    <p class="chartnote" style="max-width:92ch">All 10 works the chart cites have their sheet on file, and each row opens the one behind it. I read every sheet before filing it, and the line under each says what I found on it rather than only naming the work. 6 of the sheets carry a plate number of their own that differs from the page number the citation table gave; the panel shows the plate as printed, because that is what finds the sheet again.</p>
+    <table class="extra"><tbody>
+<tr tabindex="0" data-k="blue"><td class="l">1815 Blue Book</td><td class="r">p. 4</td></tr>
+<tr tabindex="0" data-k="perris"><td class="l">1853 Perris Maps</td><td class="r">plate 48</td></tr>
+<tr tabindex="0" data-k="dripps"><td class="l">1867 Dripps Plan</td><td class="r">p. 7</td></tr>
+<tr tabindex="0" data-k="rob"><td class="l">1885 Robinson Atlas</td><td class="r">plate 8</td></tr>
+<tr tabindex="0" data-k="brom"><td class="l">1897 Bromleys Atlas</td><td class="r">plate 11</td></tr>
+<tr tabindex="0" data-k="atlas"><td class="l">1916 Atlas of the Borough of Manhattan</td><td class="r">plate 29</td></tr>
+<tr tabindex="0" data-k="land30"><td class="l">1930 Land Book of the Borough of Manhattan</td><td class="r">plate 29</td></tr>
+<tr tabindex="0" data-k="land55"><td class="l">1955 Manhattan Land Book</td><td class="r">plate 29</td></tr>
+<tr tabindex="0" data-k="oasis"><td class="l">Oasis Map</td><td class="r">p. 1</td></tr>
+<tr tabindex="0" data-k="seats"><td class="l">Seats (1998)</td><td class="r">p. 123</td></tr>
+    </tbody></table>
+  </div>
+
+  <footer>&copy; Pinball Publishing</footer>
+  <div class="lb" id="lb" hidden><button class="lbx" id="lbx" type="button">Close</button>
+    <img id="lbimg" alt=""><div class="lbcap" id="lbcap"></div></div>
+</main>
+
+<script>
+// Each take is a separate recording of the same 44 lines, so each carries its
+// own word timings. The chart does not change between them.
+var TAKES = [{"label":"Take 1","bar":"2 min 22 s","au":"assets/media/take1.mp3","wt":[{"t":10.66,"w":[[10.66,"Eighteen"],[11.26,"fifteen,"],[12.04,"they"],[12.2,"called"],[12.38,"it"],[12.54,"sacred"],[12.88,"ground"]]},{"t":13.24,"w":[[13.24,"St."],[13.58,"Marks"],[13.86,"Cemetery,"],[14.7,"the"],[14.88,"dead"],[15.2,"lay"],[15.46,"down"]]},{"t":15.82,"w":[[15.82,"Fifty-three"],[16.48,"rolls"],[16.8,"by,"],[17.12,"mineral"],[17.6,"water"],[17.92,"flows"]]},{"t":18.44,"w":[[18.44,"Mineral"],[18.92,"Water"],[19.24,"Factory,"],[19.74,"that's"],[19.94,"how"],[20.06,"the"],[20.2,"story"],[20.6,"goes"]]},{"t":21.34,"w":[[21.34,"Sixty-seven,"],[22.08,"Spa"],[22.36,"Brewery"],[22.74,"on"],[22.88,"the"],[23.02,"rise"]]},{"t":23.52,"w":[[23.52,"Bubbles"],[23.84,"and"],[24.0,"barrels"],[24.4,"underneath"],[24.98,"Manhattan"],[25.58,"skies"]]},{"t":26.28,"w":[[26.28,"Eighteen"],[26.64,"eighty-five,"],[27.46,"H.W."],[28.04,"Briches"],[28.42,"in"],[28.54,"the"],[28.7,"game"]]},{"t":29.18,"w":[[29.18,"Segar"],[29.52,"boxes"],[29.9,"stacked"],[30.32,"up,"],[30.52,"carving"],[30.92,"out"],[31.04,"his"],[31.22,"name"]]},{"t":31.84,"w":[[31.84,"311"],[31.86,"East"],[32.14,"11th,"],[32.8,"bricks"],[33.16,"laid"],[33.48,"deep"]]},{"t":33.86,"w":[[33.86,"Every"],[34.12,"corner"],[34.44,"got"],[34.62,"a"],[34.76,"story,"],[35.18,"every"],[35.44,"wall"],[35.76,"got"],[35.92,"receipts"]]},{"t":36.42,"w":[[36.42,"From"],[36.58,"the"],[36.72,"grave"],[37.08,"to"],[37.24,"the"],[37.38,"grind,"],[37.7,"from"],[37.88,"the"],[38.02,"brewery"],[38.36,"to"],[38.5,"the"],[38.62,"street"]]},{"t":39.32,"w":[[39.32,"Three"],[39.64,"stories"],[40.04,"tall"],[40.36,"and"],[40.5,"the"],[40.66,"block"],[41.0,"won't"],[41.3,"sleep"]]},{"t":41.86,"w":[[41.86,"311"],[42.32,"East"],[42.54,"11th,"],[43.26,"time"],[43.6,"don't"],[43.86,"stop"]]},{"t":44.22,"w":[[44.22,"Saw"],[44.56,"mills"],[44.9,"to"],[45.08,"garages,"],[45.64,"always"],[45.94,"at"],[46.2,"the"],[46.36,"top"]]},{"t":47.02,"w":[[47.02,"Change"],[47.6,"is"],[47.74,"the"],[47.92,"only"],[48.16,"thing"],[48.34,"that's"],[48.52,"carved"],[48.92,"in"],[49.1,"stone"]]},{"t":49.52,"w":[[49.52,"311"],[50.16,"East"],[50.38,"11th,"],[51.46,"this"],[51.78,"block"],[52.14,"is"],[52.28,"home"]]},{"t":52.54,"w":[[52.54,"Eighteen"],[53.08,"ninety-seven,"],[53.74,"the"],[53.9,"Saw"],[54.16,"Mill"],[54.38,"starts"],[54.64,"to"],[54.84,"spin"]]},{"t":55.1,"w":[[55.1,"Three-story"],[55.76,"brick"],[56.04,"building,"],[56.7,"let"],[56.86,"the"],[57.02,"work"],[57.24,"begin"]]},{"t":57.7,"w":[[57.7,"Nineteen"],[58.34,"sixteen,"],[59.0,"same"],[59.28,"brick"],[59.56,"stands"],[59.96,"tall"]]},{"t":60.32,"w":[[60.32,"Atlas"],[60.64,"got"],[60.8,"it"],[60.94,"documented,"],[61.6,"never"],[61.9,"gonna"],[62.26,"fall"]]},{"t":62.94,"w":[[62.94,"Nineteen"],[63.56,"thirty,"],[63.84,"they"],[64.02,"flipped"],[64.26,"it"],[64.4,"to"],[64.56,"a"],[64.7,"Garage"]]},{"t":65.36,"w":[[65.36,"Parked"],[65.58,"the"],[65.72,"century's"],[66.2,"hustle"],[66.7,"behind"],[67.14,"that"],[67.3,"facade"]]},{"t":67.82,"w":[[67.82,"Fifty-five"],[68.48,"comes"],[68.72,"around,"],[69.18,"elevator"],[69.74,"in"],[69.9,"place"]]},{"t":70.44,"w":[[70.44,"Stone"],[70.64,"and"],[70.8,"concrete"],[71.42,"rising,"],[71.94,"a"],[72.08,"brand"],[72.36,"new"],[72.6,"face"]]},{"t":73.18,"w":[[73.18,"311"],[73.72,"East"],[73.94,"11th,"],[74.66,"bricks"],[75.02,"laid"],[75.32,"deep"]]},{"t":75.72,"w":[[75.72,"Every"],[75.96,"corner"],[76.3,"got"],[76.48,"a"],[76.6,"story,"],[77.04,"every"],[77.3,"wall"],[77.6,"got"],[77.78,"receipts"]]},{"t":78.26,"w":[[78.26,"From"],[78.44,"the"],[78.58,"grave"],[78.92,"to"],[79.08,"the"],[79.22,"grind,"],[79.56,"from"],[79.74,"the"],[79.86,"brewery"],[80.22,"to"],[80.36,"the"],[80.48,"street"]]},{"t":81.18,"w":[[81.18,"Three"],[81.48,"stories"],[81.88,"tall"],[82.2,"and"],[82.36,"the"],[82.5,"block"],[82.86,"won't"],[83.14,"sleep"]]},{"t":83.68,"w":[[83.68,"311"],[84.16,"East"],[84.38,"11th,"],[85.1,"time"],[85.44,"don't"],[85.7,"stop"]]},{"t":86.08,"w":[[86.08,"Saw"],[86.42,"mills"],[86.74,"to"],[86.92,"garages,"],[87.46,"always"],[87.78,"at"],[88.04,"the"],[88.2,"top"]]},{"t":88.86,"w":[[88.86,"Change"],[89.42,"is"],[89.58,"the"],[89.74,"only"],[90.0,"thing"],[90.18,"that's"],[90.34,"carved"],[90.76,"in"],[90.94,"stone"]]},{"t":91.54,"w":[[91.54,"311"],[92.0,"East"],[92.22,"11th,"],[93.3,"this"],[93.6,"block"],[93.96,"is"],[94.12,"home"]]},{"t":94.56,"w":[[94.56,"Kinney"],[94.9,"System"],[95.28,"parked"],[95.54,"it"],[95.66,"here"],[95.84,"in"],[95.98,"ninety-eight"]]},{"t":96.52,"w":[[96.52,"Taxi"],[96.9,"directions,"],[97.62,"M101,"],[98.86,"don't"],[99.08,"be"],[99.28,"late"]]},{"t":99.92,"w":[[99.92,"L"],[100.0,"to"],[100.16,"3rd"],[100.48,"Ave,"],[100.8,"4,"],[101.1,"5,"],[101.42,"6"],[101.74,"uptown"]]},{"t":102.44,"w":[[102.44,"Every"],[102.72,"generation"],[103.36,"passing"],[103.7,"through"],[103.86,"this"],[104.04,"common"],[104.42,"ground"]]},{"t":105.06,"w":[[105.06,"Cemetery"],[105.64,"to"],[105.84,"factory,"],[106.36,"brewery"],[106.74,"to"],[106.92,"mill"]]},{"t":107.48,"w":[[107.48,"Garage"],[107.94,"to"],[108.12,"parking"],[108.54,"lot,"],[108.74,"the"],[108.94,"block"],[109.3,"got"],[109.62,"will"]]},{"t":110.14,"w":[[110.14,"Two"],[110.38,"thousand"],[110.78,"and"],[110.98,"eight,"],[111.18,"a"],[111.3,"new"],[111.56,"build"],[111.86,"takes"],[112.12,"the"],[112.26,"throne"]]},{"t":112.84,"w":[[112.84,"But"],[113.0,"the"],[113.16,"history"],[113.68,"runs"],[113.98,"deeper"],[114.3,"than"],[114.44,"the"],[114.6,"steel"],[114.88,"and"],[115.08,"stone"]]},{"t":117.56,"w":[[117.56,"311,"],[119.08,"bricks"],[119.44,"laid"],[119.76,"deep"]]},{"t":122.82,"w":[[122.82,"The"],[122.98,"maps"],[123.34,"don't"],[123.64,"lie"],[123.98,"and"],[124.12,"the"],[124.28,"block"],[124.64,"don't"],[124.9,"sleep"]]},{"t":127.82,"w":[[127.82,"St."],[128.2,"Marks"],[128.56,"to"],[128.7,"the"],[128.86,"Saw"],[129.18,"Mill,"],[129.52,"mineral"],[130.16,"to"],[130.48,"the"],[130.64,"brew"]]},{"t":133.06,"w":[[133.06,"Three"],[133.36,"stories"],[133.74,"standing"],[134.14,"tall,"],[137.7,"this"],[138.06,"one's"],[138.36,"for"],[138.58,"you."]]}]},{"label":"Take 2","bar":"2 min 50 s","au":"assets/media/take2.mp3","wt":[{"t":20.86,"w":[[20.86,"Eighteen"],[21.5,"fifteen,"],[22.04,"they"],[22.18,"called"],[22.38,"it"],[22.56,"sacred"],[23.0,"ground"]]},{"t":23.46,"w":[[23.46,"St."],[23.82,"Marks"],[24.12,"Cemetery,"],[24.98,"the"],[25.14,"dead"],[25.38,"lay"],[25.66,"down"]]},{"t":26.08,"w":[[26.08,"Fifty-three"],[26.74,"rolls"],[27.06,"by,"],[27.32,"mineral"],[27.78,"water"],[28.22,"flows"]]},{"t":28.78,"w":[[28.78,"Mineral"],[29.08,"Water"],[29.4,"Factory,"],[29.9,"that's"],[30.1,"how"],[30.24,"the"],[30.4,"story"],[30.9,"goes"]]},{"t":31.34,"w":[[31.34,"Sixty-seven,"],[32.02,"Spa"],[32.34,"Brewery"],[32.76,"on"],[32.9,"the"],[33.04,"rise"]]},{"t":33.68,"w":[[33.68,"Bubbles"],[34.0,"and"],[34.16,"barrels"],[34.58,"underneath"],[35.14,"Manhattan"],[35.62,"skies"]]},{"t":36.32,"w":[[36.32,"Eighteen"],[36.7,"eighty-five,"],[37.5,"H.W."],[38.28,"Briches"],[38.66,"in"],[38.78,"the"],[38.94,"game"]]},{"t":39.26,"w":[[39.26,"Segar"],[39.58,"boxes"],[39.96,"stacked"],[40.4,"up,"],[40.9,"carving"],[41.3,"out"],[41.42,"his"],[41.62,"name"]]},{"t":42.06,"w":[[42.06,"311"],[42.58,"East"],[42.8,"11th,"],[43.54,"bricks"],[43.9,"laid"],[44.24,"deep"]]},{"t":44.6,"w":[[44.6,"Every"],[44.88,"corner"],[45.2,"got"],[45.38,"a"],[45.5,"story,"],[45.94,"every"],[46.2,"wall"],[46.52,"got"],[46.7,"receipts"]]},{"t":47.18,"w":[[47.18,"From"],[47.36,"the"],[47.48,"grave"],[47.86,"to"],[48.02,"the"],[48.16,"grind,"],[48.52,"from"],[48.7,"the"],[48.84,"brewery"],[49.18,"to"],[49.32,"the"],[49.46,"street"]]},{"t":50.12,"w":[[50.12,"Three"],[50.44,"stories"],[50.84,"tall"],[51.18,"and"],[51.32,"the"],[51.46,"block"],[51.8,"won't"],[52.1,"sleep"]]},{"t":52.6,"w":[[52.6,"311"],[53.12,"East"],[53.34,"11th,"],[54.1,"time"],[54.42,"don't"],[54.7,"stop"]]},{"t":55.08,"w":[[55.08,"Saw"],[55.42,"mills"],[55.76,"to"],[55.92,"garages,"],[56.74,"always"],[57.06,"at"],[57.22,"the"],[57.38,"top"]]},{"t":58.0,"w":[[58.0,"Change"],[58.44,"is"],[58.6,"the"],[58.76,"only"],[59.02,"thing"],[59.18,"that's"],[59.36,"carved"],[59.74,"in"],[59.96,"stone"]]},{"t":60.56,"w":[[60.56,"311"],[61.04,"East"],[61.24,"11th,"],[62.34,"this"],[62.62,"block"],[63.0,"is"],[63.18,"home"]]},{"t":63.38,"w":[[63.38,"Eighteen"],[63.68,"ninety-seven,"],[64.32,"the"],[64.5,"Saw"],[64.78,"Mill"],[64.98,"starts"],[65.2,"to"],[65.34,"spin"]]},{"t":65.66,"w":[[65.66,"Three-story"],[66.36,"brick"],[66.62,"building,"],[66.96,"let"],[67.14,"the"],[67.32,"work"],[67.6,"begin"]]},{"t":68.32,"w":[[68.32,"Nineteen"],[68.94,"sixteen,"],[69.6,"same"],[69.9,"brick"],[70.12,"stands"],[70.46,"tall"]]},{"t":70.94,"w":[[70.94,"Atlas"],[71.26,"got"],[71.44,"it"],[71.58,"documented,"],[72.58,"never"],[72.88,"gonna"],[73.24,"fall"]]},{"t":73.56,"w":[[73.56,"Nineteen"],[74.2,"thirty,"],[74.52,"they"],[74.7,"flipped"],[74.92,"it"],[75.06,"to"],[75.22,"a"],[75.34,"Garage"]]},{"t":76.04,"w":[[76.04,"Parked"],[76.22,"the"],[76.36,"century's"],[76.86,"hustle"],[77.48,"behind"],[77.86,"that"],[77.98,"facade"]]},{"t":78.8,"w":[[78.8,"Fifty-five"],[79.48,"comes"],[79.72,"around,"],[80.2,"elevator"],[80.8,"in"],[80.98,"place"]]},{"t":81.32,"w":[[81.32,"Stone"],[81.64,"and"],[81.8,"concrete"],[82.44,"rising,"],[82.96,"a"],[83.1,"brand"],[83.42,"new"],[83.68,"face"]]},{"t":84.24,"w":[[84.24,"311"],[84.76,"East"],[85.0,"11th,"],[85.74,"bricks"],[86.08,"laid"],[86.42,"deep"]]},{"t":86.78,"w":[[86.78,"Every"],[87.06,"corner"],[87.4,"got"],[87.56,"a"],[87.66,"story,"],[88.12,"every"],[88.4,"wall"],[88.7,"got"],[88.88,"receipts"]]},{"t":89.36,"w":[[89.36,"From"],[89.56,"the"],[89.68,"grave"],[90.04,"to"],[90.22,"the"],[90.34,"grind,"],[90.72,"from"],[90.88,"the"],[91.02,"brewery"],[91.38,"to"],[91.52,"the"],[91.66,"street"]]},{"t":92.28,"w":[[92.28,"Three"],[92.62,"stories"],[93.02,"tall"],[93.38,"and"],[93.52,"the"],[93.64,"block"],[94.0,"won't"],[94.26,"sleep"]]},{"t":94.78,"w":[[94.78,"311"],[95.32,"East"],[95.54,"11th,"],[96.28,"time"],[96.62,"don't"],[96.88,"stop"]]},{"t":97.24,"w":[[97.24,"Saw"],[97.6,"mills"],[97.94,"to"],[98.12,"garages,"],[98.94,"always"],[99.28,"at"],[99.42,"the"],[99.58,"top"]]},{"t":100.24,"w":[[100.24,"Change"],[100.64,"is"],[100.78,"the"],[100.96,"only"],[101.22,"thing"],[101.38,"that's"],[101.56,"carved"],[101.94,"in"],[102.16,"stone"]]},{"t":102.7,"w":[[102.7,"311"],[103.22,"East"],[103.44,"11th,"],[104.54,"this"],[104.82,"block"],[105.2,"is"],[105.38,"home"]]},{"t":106.86,"w":[[106.86,"Kinney"],[107.16,"System"],[107.58,"parked"],[107.88,"it"],[108.02,"here"],[109.38,"in"],[109.5,"ninety-eight"]]},{"t":110.08,"w":[[110.08,"Taxi"],[110.46,"directions,"],[112.42,"M101,"],[113.86,"don't"],[114.08,"be"],[114.24,"late"]]},{"t":114.62,"w":[[114.62,"L"],[114.7,"to"],[114.88,"3rd"],[115.22,"Ave,"],[115.56,"4,"],[115.88,"5,"],[116.22,"6"],[116.52,"uptown"]]},{"t":118.16,"w":[[118.16,"Every"],[118.4,"generation"],[119.06,"passing"],[119.42,"through"],[119.58,"this"],[119.78,"common"],[120.14,"ground"]]},{"t":121.3,"w":[[121.3,"Cemetery"],[121.9,"to"],[122.08,"factory,"],[123.16,"brewery"],[123.48,"to"],[123.62,"mill"]]},{"t":123.92,"w":[[123.92,"Garage"],[124.36,"to"],[124.54,"parking"],[124.94,"lot,"],[125.86,"the"],[126.0,"block"],[126.32,"got"],[126.58,"will"]]},{"t":127.64,"w":[[127.64,"Two"],[127.88,"thousand"],[128.28,"and"],[128.44,"eight,"],[129.52,"a"],[129.64,"new"],[129.88,"build"],[130.16,"takes"],[130.4,"the"],[130.54,"throne"]]},{"t":132.24,"w":[[132.24,"But"],[132.38,"the"],[132.52,"history"],[133.0,"runs"],[133.32,"deeper"],[133.62,"than"],[133.74,"the"],[133.94,"steel"],[134.26,"and"],[134.46,"stone"]]},{"t":136.98,"w":[[136.98,"311,"],[138.48,"bricks"],[138.84,"laid"],[139.16,"deep"]]},{"t":141.66,"w":[[141.66,"The"],[141.82,"maps"],[142.14,"don't"],[142.44,"lie"],[143.44,"and"],[143.6,"the"],[143.74,"block"],[144.1,"don't"],[144.4,"sleep"]]},{"t":147.36,"w":[[147.36,"St."],[147.72,"Marks"],[148.08,"to"],[148.22,"the"],[148.38,"Saw"],[148.72,"Mill,"],[150.34,"mineral"],[151.0,"to"],[151.18,"the"],[151.32,"brew"]]},{"t":152.62,"w":[[152.62,"Three"],[152.92,"stories"],[153.46,"standing"],[153.96,"tall,"],[157.3,"this"],[157.62,"one's"],[157.92,"for"],[158.1,"you."]]}]}], SRC = {"land55":{"s":"1955 Manhattan Land Book","kind":"survey","p":"29","leaf":{"f":"1955-manhattan-land-book-plate-29.jpg","label":"plate 29","read":"lot 61, 103.3 by 81.4, lettered GARAGE, 3 storeys, carrying the elevator mark"}},"oasis":{"s":"Oasis Map","kind":"survey","p":"1","leaf":{"f":"oasis-map-p-1.jpg","label":"p. 1","record":true,"read":"the archive's card for this citation, not a page of the map"}},"brom":{"s":"1897 Bromleys Atlas","kind":"survey","p":"16","leaf":{"f":"1897-bromleys-atlas-plate-11.jpg","label":"plate 11","read":"'SAW MILL' is lettered on a brick lot in block 453, with a cemetery still shown beside it"}},"seats":{"s":"Seats (1998)","kind":"book","p":"123","leaf":{"f":"seats-1998-p-123.jpg","label":"p. 123","read":"'Kinney System, 311 E. 11th St.' is printed in the parking column, with the bus and subway lines beside it"}},"rob":{"s":"1885 Robinson Atlas","kind":"survey","p":"11","leaf":{"f":"1885-robinson-atlas-plate-8.jpg","label":"plate 8","read":"'H.W. Brichs SEGAR BOXES' is lettered on a pink (brick) lot in the block between East 11th and East 12th"}},"blue":{"s":"1815 Blue Book","kind":"survey","p":"4","leaf":{"f":"1815-blue-book-p-4.jpg","label":"p. 4","read":"'St Marks Cemetary' is lettered inside a shaded parcel on block 453, spelled as the quote spells it"}},"perris":{"s":"1853 Perris Maps","kind":"survey","p":"48","leaf":{"f":"1853-perris-maps-plate-48.jpg","label":"plate 48","read":"'Mineral Water Factory' is written across a lot in block 453, fronting East 11th Street"}},"land30":{"s":"1930 Land Book of the Borough of Manhattan","kind":"survey","p":"39","leaf":{"f":"1930-land-book-of-the-borough-of-manhattan-plate-29.jpg","label":"plate 29","read":"the same lot is now lettered GARAGE, 3 storeys, with the elevator mark"}},"dripps":{"s":"1867 Dripps Plan","kind":"survey","p":"7","leaf":{"f":"1867-dripps-plan-p-7.jpg","label":"p. 7","read":"a brewery is labelled on the East 11th Street frontage of the block; the lettering is at the limit of what this scan resolves","soft":true}},"atlas":{"s":"1916 Atlas of the Borough of Manhattan","kind":"survey","p":"40","leaf":{"f":"1916-atlas-of-the-borough-of-manhattan-plate-29.jpg","label":"plate 29","read":"the lot at 311 carries a 3 on a pink (brick) footprint, and no garage label yet"}}}, ROWSRC = [["blue"],["blue"],["perris"],["perris"],["dripps"],["dripps"],["rob"],["rob"],["brom"],[],["blue","dripps"],["atlas"],[],["brom","land30"],[],[],["brom"],["brom"],["atlas"],["atlas"],["land30"],["land30"],["land55"],["land55"],["brom"],[],["blue","dripps"],["atlas"],[],["brom","land30"],[],[],["seats"],["seats"],["seats"],[],["blue","perris","dripps","brom"],["land30","seats"],["oasis"],[],[],[],["blue","brom","perris","dripps"],["atlas"]];
+var WT = TAKES[0].wt;
+(function () {
+  var a = document.getElementById('a'),
+      tb = document.getElementById('tb'),
+      tbox = document.getElementById('tbox');
+  var rows = [].slice.call(tb.rows);
+  var cur = -1;
+
+  function fit() {
+    var top = document.querySelector('.chartgrid').getBoundingClientRect().top;
+    var h = Math.max(260, innerHeight - top - 54);
+    document.documentElement.style.setProperty('--ch', h + 'px');
+  }
+  fit();
+  addEventListener('resize', fit);
+
+  function railOff() {
+    rows.forEach(function (tr) {
+      tr.classList.remove('on');
+      [].forEach.call(tr.querySelectorAll('td.l .w'), function (s) {
+        s.classList.remove('sung', 'now');
+      });
+    });
+  }
+
+  a.addEventListener('timeupdate', function () {
+    var t = a.currentTime + 0.12;
+    var n = -1;
+    for (var i = 0; i < WT.length; i++) { if (WT[i].t <= t) n = i; else break; }
+    if (n !== cur) {
+      cur = n;
+      railOff();
+      if (n >= 0 && rows[n]) {
+        rows[n].classList.add('on');
+        showFor(ROWSRC[n] || []);
+        tbox.scrollTo({ top: rows[n].offsetTop - tbox.clientHeight / 2, behavior: 'smooth' });
+      }
+    }
+    if (n >= 0 && WT[n] && rows[n]) {
+      var ws = rows[n].querySelectorAll('td.l .w');
+      WT[n].w.forEach(function (pair, k) {
+        if (!ws[k]) return;
+        var at = pair[0];
+        ws[k].classList.toggle('sung', at <= t);
+        ws[k].classList.toggle('now', at <= t && (!WT[n].w[k + 1] || WT[n].w[k + 1][0] > t));
+      });
+    }
+  });
+
+  // ---- takes -------------------------------------------------------------
+  var takesEl = document.getElementById('takes'),
+      barnote = document.getElementById('barnote'),
+      take = 0;
+  function paintTakes() {
+    [].forEach.call(takesEl.children, function (b, k) {
+      b.setAttribute('aria-checked', k === take ? 'true' : 'false');
+    });
+  }
+  function setTake(i, resume) {
+    if (i === take) return;
+    take = i;
+    WT = TAKES[i].wt;
+    cur = -1;
+    railOff();
+    a.pause();
+    a.src = TAKES[i].au;
+    a.load();
+    barnote.textContent = TAKES[i].bar;
+    paintTakes();
+    if (resume) a.play().catch(function () {});
+  }
+  if (TAKES.length > 1) {
+    takesEl.hidden = false;
+    barnote.hidden = true;
+    TAKES.forEach(function (t, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.innerHTML = t.label + '<small>' + t.bar + '</small>';
+      b.addEventListener('click', function () { setTake(i, !a.paused); });
+      takesEl.appendChild(b);
+    });
+    paintTakes();
+  }
+
+  // ---- the sheet panel ---------------------------------------------------
+  // Every work this chart cites has a sheet on file, so the panel always has
+  // something to show -- except on a line the citation table declares to be
+  // artistic, where showing a sheet would be inventing a source for it.
+  var scansEl = document.getElementById('scans'), shown = null,
+      lb = document.getElementById('lb'), lbimg = document.getElementById('lbimg'),
+      lbcap = document.getElementById('lbcap');
+  function open_(src, cap) { lbimg.src = src; lbcap.innerHTML = cap; lb.hidden = false; }
+  function leafSrc(f) { return 'scans/' + f; }
+  function figure(k) {
+    var s = SRC[k], L = s.leaf;
+    var note = L.record ? '<span class="record">' + L.read + '</span>'
+             : L.soft   ? '<span class="soft">' + L.read + '</span>'
+             :            '<span class="read">' + L.read + '</span>';
+    return '<figure class="scan" data-k="' + k + '"><button type="button" aria-label="Enlarge">' +
+           '<img src="' + leafSrc(L.f) + '" alt="' + s.s + '"></button>' +
+           '<figcaption><em>' + s.s + '</em> <span class="plate">' + L.label + '</span><br>' +
+           note + '</figcaption></figure>';
+  }
+  function showFor(keys) {
+    var key = keys.join('|');
+    if (key === shown) return;
+    shown = key;
+    if (!keys.length) {
+      scansEl.innerHTML = '<div class="scanmiss"><strong>No document source</strong>' +
+        'The citation table declares this an artistic line. There is no sheet to open, ' +
+        'and putting one here would invent a source for it.</div>';
+      return;
+    }
+    scansEl.innerHTML = keys.map(figure).join('');
+    [].forEach.call(scansEl.querySelectorAll('figure'), function (fig) {
+      fig.querySelector('button').addEventListener('click', function () {
+        open_(fig.querySelector('img').src, fig.querySelector('figcaption').innerHTML);
+      });
+    });
+  }
+  rows.forEach(function (tr) {
+    var n = +tr.dataset.n;
+    tr.addEventListener('mouseenter', function () { showFor(ROWSRC[n] || []); });
+  });
+  [].forEach.call(document.querySelectorAll('table.extra tr'), function (tr) {
+    tr.addEventListener('click', function () {
+      var s = SRC[tr.dataset.k];
+      open_(leafSrc(s.leaf.f), '<em>' + s.s + '</em> ' + s.leaf.label + '<br>' + s.leaf.read);
+    });
+  });
+  lb.addEventListener('click', function (e) { if (e.target !== lbimg) lb.hidden = true; });
+  document.getElementById('lbx').addEventListener('click', function () { lb.hidden = true; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.hidden = true; });
+
+  rows.forEach(function (tr) {
+    function go() {
+      var n = +tr.dataset.n;
+      if (WT[n]) { a.currentTime = WT[n].t; a.play().catch(function () {}); }
+    }
+    tr.addEventListener('click', go);
+    tr.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
