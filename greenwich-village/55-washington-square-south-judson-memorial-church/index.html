@@ -1,0 +1,434 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Judson Memorial Church</title>
+<style>
+
+  :root{--bg:#0b0b0c;--panel:#141416;--fg:#f4f1ea;--dim:#6f6c66;--past:#a8a49c;
+        --accent:#ffb347;--line:#26262a;
+        --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+        --serif:Georgia,"Times New Roman",serif;color-scheme:dark}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans)}
+  main{max-width:1900px;margin:0 auto;
+       padding-block:16px 32px;
+       padding-left:max(16px,env(safe-area-inset-left,0px));
+       padding-right:max(16px,env(safe-area-inset-right,0px))}
+  header{margin-bottom:14px}
+  .titlerow{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  h1{margin:0;font-size:clamp(1.2rem,2.4vw,1.6rem);letter-spacing:.01em;text-wrap:balance}
+  .sub{color:var(--dim);font-size:.95rem}
+
+  .bar{margin-top:12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+       background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+  audio{flex:1 1 320px;min-width:260px;height:36px}
+  .barnote{color:var(--dim);font-size:.82rem}
+  /* Takes of the same song, not editions of it, so the control sits with the
+     transport rather than up with the language pills. It appears only where
+     there is more than one recording. */
+  .takes{display:inline-flex;gap:2px;padding:2px;
+         background:#141416;border:1px solid var(--line);border-radius:999px}
+  .takes button{appearance:none;border:0;background:none;cursor:pointer;font:inherit;
+         font-size:.74rem;letter-spacing:.02em;color:var(--dim);padding:4px 11px;
+         border-radius:999px;transition:background .15s,color .15s;white-space:nowrap}
+  .takes button:hover{color:var(--fg)}
+  .takes button[aria-checked="true"]{background:var(--accent);color:var(--bg);font-weight:600}
+  .takes button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .takes button small{display:block;font-size:.66rem;opacity:.72;font-weight:400}
+
+  .stage{display:block}
+  h2{font-size:1rem;margin:0}
+  .charthead{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px}
+  .chartnote{color:var(--dim);font-size:.82rem;margin:0;max-width:92ch;line-height:1.55}
+  .chartnote b{color:var(--accent);font-weight:600}
+  .tablebox{position:relative;overflow:auto;max-height:var(--ch,72vh);scroll-behavior:smooth;
+            scrollbar-width:thin;scrollbar-color:#333 transparent;
+            border:1px solid var(--line);border-radius:10px}
+  table.chart{border-collapse:collapse;width:100%;min-width:680px;font-size:.88rem;line-height:1.45}
+  .chart th{position:sticky;top:0;z-index:1;background:var(--panel);text-align:left;
+            font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--dim);
+            font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .chart td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--past)}
+  .chart tr:last-child td{border-bottom:0}
+  .chart td.n{color:var(--accent);font-variant-numeric:tabular-nums;width:3em;opacity:.8}
+  .chart td.sec{white-space:nowrap;color:var(--dim);font-size:.78rem;width:1%}
+  .chart td.l{color:var(--fg);font-weight:600;min-width:190px}
+  .chart td.q{font-family:var(--serif);font-style:italic;color:var(--fg);min-width:200px}
+  .chart td.r .sr{display:inline-block}
+  .chart td.r .s-survey{color:var(--accent);opacity:.85}
+  .chart td.r .s-press{font-style:italic}
+  .chart tbody tr.bare td.l{color:var(--past)}
+  .chart td.r{min-width:150px;hyphens:auto}
+  .chart td .nosrc{color:var(--dim);font-style:italic;font-weight:400}
+  .chart td.q .nosrc{font-family:var(--sans)}
+  .chart tbody tr{cursor:pointer;transition:background .2s}
+  .chart tbody tr:hover{background:rgba(255,255,255,.03)}
+  .chart tbody tr.on{background:rgba(255,179,71,.11);box-shadow:inset 3px 0 0 var(--accent)}
+  .chart tbody tr.on td{color:var(--fg)}
+  .chart tr:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .chartgrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,34vw,620px);
+             gap:14px;align-items:start}
+  .scans{height:var(--ch,72vh);background:var(--panel);border:1px solid var(--line);
+         border-radius:10px;padding:10px;display:flex;gap:10px;min-width:0;overflow:hidden}
+  .scanidle{margin:auto;color:var(--dim);font-size:.9rem;text-align:center;max-width:34ch;line-height:1.6}
+  .scan{flex:1 1 0;min-width:0;margin:0;display:flex;flex-direction:column;gap:6px;
+        animation:scanin .45s ease both}
+  .scan button{flex:1;min-height:0;padding:0;border:0;background:#0a0a0b;border-radius:6px;
+               cursor:zoom-in;overflow:hidden;display:block}
+  .scan img{width:100%;height:100%;object-fit:contain;display:block}
+  .scan figcaption{font-size:.72rem;color:var(--past);line-height:1.35}
+  .scan figcaption em{color:var(--fg);font-style:normal}
+  .scan figcaption .carries{color:var(--accent)}
+  /* Not every leaf is a page of the work. Where what is filed is the
+     archive's own record of the citation, the caption has to say so, and
+     it is not an affirmation, so it does not take the accent. */
+  .scan figcaption .record{color:var(--dim);font-style:italic}
+  .scan figcaption .note{color:var(--dim);font-style:italic;display:block;margin-top:3px}
+  .scanmiss{margin:auto;text-align:center;color:var(--dim);font-size:.82rem;line-height:1.55;padding:0 8px}
+  .scanmiss strong{display:block;color:var(--past);font-weight:600;margin-bottom:5px}
+  @keyframes scanin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .lb{position:fixed;inset:0;z-index:50;background:rgba(5,5,6,.93);display:flex;
+      flex-direction:column;align-items:center;justify-content:center;gap:10px;
+      padding:16px;cursor:zoom-out}
+  .lb[hidden]{display:none}
+  .lb img{max-width:100%;max-height:calc(100% - 70px);object-fit:contain;border-radius:4px}
+  .lbcap{color:var(--past);font-size:.85rem;text-align:center}
+  .lbcap em{color:var(--fg);font-style:normal}
+  .lbx{position:absolute;top:12px;right:12px;background:var(--panel);color:var(--fg);
+       border:1px solid var(--line);border-radius:6px;padding:6px 12px;font:inherit;
+       font-size:.85rem;cursor:pointer}
+  table.extra{border-collapse:collapse;width:100%;font-size:.86rem;margin-top:10px}
+  table.extra td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);color:var(--past)}
+  table.extra tr{cursor:pointer}
+  table.extra tr:hover{background:rgba(255,255,255,.03)}
+  table.extra td.r{color:var(--dim);white-space:nowrap;width:1%}
+  .gaps{margin:10px 0 0;padding-left:1.1em;color:var(--past);font-size:.86rem;line-height:1.7}
+  .gaps li{margin:0 0 2px}
+  .scanidle b{display:block;color:var(--past);font-weight:600;margin-bottom:6px}
+  .scanidle code{color:var(--accent);opacity:.75;font-size:.92em}
+
+  /* the words inside the line being sung */
+  .chart td.l .w{transition:color .12s}
+  .chart tr.on td.l{color:rgba(244,241,234,.42)}
+  .chart tr.on td.l .w.sung{color:var(--fg)}
+  .chart tr.on td.l .w.now{color:var(--accent);text-shadow:0 0 14px rgba(255,179,71,.5)}
+
+  .sechead td{background:#101012;color:var(--dim);font-size:.68rem;letter-spacing:.14em;
+              text-transform:uppercase;font-weight:600;padding:7px 12px;
+              border-bottom:1px solid var(--line)}
+  .sechead{cursor:default}
+  .sechead:hover{background:#101012!important}
+
+  footer{color:var(--dim);font-size:.85rem;margin-top:28px;text-align:center}
+  @media (max-width:1100px){
+    .chartgrid{grid-template-columns:minmax(0,1fr)}
+    .scans{height:auto;min-height:150px}
+  }
+  @media (max-width:880px){
+    .tablebox{max-height:64vh!important}
+  }
+  @media (prefers-reduced-motion:reduce){.tablebox{scroll-behavior:auto}}
+  .scan figcaption .read{color:var(--past);font-style:italic}
+  .plate{color:var(--dim)}
+  .scan figcaption .part{color:#d98f3a;font-style:normal;display:block;margin-top:3px}
+  .draft{background:#1a1408;border:1px solid #4a3a16;border-radius:10px;
+         padding:13px 17px;margin:0 0 18px;color:var(--past);font-size:.88rem;line-height:1.6}
+  .draft strong{color:var(--accent)}
+  .tk{display:inline-block;background:var(--panel);border:1px solid var(--line);
+      border-radius:999px;padding:5px 14px;font-size:.78rem;color:var(--past);margin-right:8px}
+  .tk b{color:var(--fg);font-weight:600}
+  .takes{display:inline-flex;gap:2px;padding:2px;
+         background:#141416;border:1px solid var(--line);border-radius:999px}
+  .takes button{appearance:none;border:0;background:none;cursor:pointer;font:inherit;
+         font-size:.74rem;letter-spacing:.02em;color:var(--dim);padding:4px 11px;
+         border-radius:999px;transition:background .15s,color .15s;white-space:nowrap}
+  .takes button:hover{color:var(--fg)}
+  .takes button[aria-checked="true"]{background:var(--accent);color:var(--bg);font-weight:600}
+  .takes button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .takes button small{display:block;font-size:.66rem;opacity:.72;font-weight:400}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="titlerow">
+      <h1>Judson Memorial Church</h1>
+      <div class="sub">55 Washington Square South</div>
+    </div>
+    <div class="bar">
+      <audio id="a" controls preload="metadata" src="assets/media/take1.mp3"></audio>
+      <div class="takes" id="takes" role="radiogroup" aria-label="Take" hidden></div>
+      <span class="barnote" id="barnote">2 min 19 s</span>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div class="charthead">
+      <h2>Citation chart</h2>
+      <p class="chartnote">Every line of the song, in order: 44 sung lines in 11 stanzas of four, 35 of them carrying a source, drawing on 17 works. This one has <b>no chorus</b> &mdash; eleven stanzas straight through, so no line is sung twice. <b>9 rows carry no quote</b>; unlike the other pages here the table does not declare them artistic, it simply does not reach them, and the chart says that rather than guessing which it is.</p>
+    </div>
+    <div class="chartgrid">
+      <div class="tablebox" id="tbox">
+        <table class="chart">
+          <thead><tr><th>#</th><th>Section</th><th>Lyric</th><th>Supporting quote</th><th>Source</th></tr></thead>
+          <tbody id="tb">
+<tr tabindex="0" data-n="0" class="bare"><td class="n">1</td><td class="sec">Stanza 1</td><td class="l"><span class="w">Yo,</span> <span class="w">check</span> <span class="w">it,</span> <span class="w">let</span> <span class="w">me</span> <span class="w">school</span> <span class="w">you</span> <span class="w">on</span> <span class="w">the</span> <span class="w">corner</span> <span class="w">of</span> <span class="w">the</span> <span class="w">square,</span></td><td class="q"><span class="nosrc">not in the citation table</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="1"><td class="n">2</td><td class="sec">Stanza 1</td><td class="l"><span class="w">Five-Five</span> <span class="w">Washington</span> <span class="w">South,</span> <span class="w">yeah,</span> <span class="w">history</span> <span class="w">in</span> <span class="w">the</span> <span class="w">air.</span></td><td class="q"><span class="qt">Judson Memorial Church. 55 Washington Square South (Thompson Street), Greenwich Village, Manhattan</span></td><td class="r"><span class="sr s-book">The Heritage of New York (1970),&nbsp;p.&thinsp;122</span></td></tr>
+<tr tabindex="0" data-n="2" class="bare"><td class="n">3</td><td class="sec">Stanza 1</td><td class="l"><span class="w">Judson</span> <span class="w">Memorial</span> <span class="w">standin&#x27;,</span> <span class="w">stone</span> <span class="w">heart,</span> <span class="w">heavy</span> <span class="w">roots,</span></td><td class="q"><span class="nosrc">not in the citation table</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="3"><td class="n">4</td><td class="sec">Stanza 1</td><td class="l"><span class="w">Built</span> <span class="w">in</span> <span class="w">the</span> <span class="w">1890s,</span> <span class="w">still</span> <span class="w">speakin&#x27;</span> <span class="w">gospel</span> <span class="w">truth.</span></td><td class="q"><span class="qt">Was built in 1893.</span><br><br><span class="qt">The present church, at 55 Washington Square South, by McKim, Mead &amp; White, was built from 1890 to 1893</span></td><td class="r"><span class="sr s-survey">Landmarks Preservation Commission,&nbsp;p.&thinsp;1</span><br><br><span class="sr s-book">From Abyssinian to Zion (2004),&nbsp;p.&thinsp;119</span></td></tr>
+<tr tabindex="0" data-n="4" class="bare"><td class="n">5</td><td class="sec">Stanza 2</td><td class="l"><span class="w">Designed</span> <span class="w">by</span> <span class="w">giants,</span> <span class="w">that</span> <span class="w">classic</span> <span class="w">city</span> <span class="w">mindframe,</span></td><td class="q"><span class="nosrc">not in the citation table</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="5"><td class="n">6</td><td class="sec">Stanza 2</td><td class="l"><span class="w">White</span> <span class="w">with</span> <span class="w">McKim,</span> <span class="w">Mead</span> <span class="w">and</span> <span class="w">White,</span> <span class="w">etched</span> <span class="w">deep</span> <span class="w">in</span> <span class="w">the</span> <span class="w">skyline.</span></td><td class="q"><span class="qt">The present church, by Stanford White of McKim, Mead &amp; White, was built from 1890 to 1893</span></td><td class="r"><span class="sr s-book">Glory in Gotham (2001),&nbsp;p.&thinsp;53</span></td></tr>
+<tr tabindex="0" data-n="6"><td class="n">7</td><td class="sec">Stanza 2</td><td class="l"><span class="w">Italianate</span> <span class="w">soul,</span> <span class="w">Romanesque</span> <span class="w">weight,</span> <span class="w">Renaissance</span> <span class="w">flair,</span></td><td class="q"><span class="qt">Architecture Style: Italianate, Romanesque, Renaissance-Revival, Italian Renaissance Eclectic</span><br><br><span class="qt">a most able and most fortunate combination of Renaissance with an Italian round-arched earlier style, the Romanesque of San Miniato al Monte in Florence</span></td><td class="r"><span class="sr s-survey">Washington Square Park (1893),&nbsp;p.&thinsp;1</span><br><br><span class="sr s-book">New York 1900 (1983),&nbsp;p.&thinsp;110</span></td></tr>
+<tr tabindex="0" data-n="7"><td class="n">8</td><td class="sec">Stanza 2</td><td class="l"><span class="w">Amber</span> <span class="w">brick</span> <span class="w">glowin&#x27;,</span> <span class="w">terra-cotta</span> <span class="w">in</span> <span class="w">the</span> <span class="w">air.</span></td><td class="q"><span class="qt">All are in yellow brick with creamy terra-cotta trim, and the church additionally features inset marble panels framed in terra-cotta.</span><br><br><span class="qt">Built of amber brick with a Lombard campanile designed by Stanford White</span></td><td class="r"><span class="sr s-book">The Spiritual Traveler New York City (2001),&nbsp;p.&thinsp;169</span><br><br><span class="sr s-book">Greenwich Village (1963),&nbsp;p.&thinsp;28</span></td></tr>
+<tr tabindex="0" data-n="8"><td class="n">9</td><td class="sec">Stanza 3</td><td class="l"><span class="w">Limestone</span> <span class="w">base</span> <span class="w">steady,</span> <span class="w">pilasters</span> <span class="w">rise</span> <span class="w">tall,</span></td><td class="q"><span class="qt">Base Material: Limestone, Terra-cotta... Window Detail: Recessed, Round Arched, Brick Pilasters</span></td><td class="r"><span class="sr s-survey">Washington Square Park (1893),&nbsp;p.&thinsp;1</span></td></tr>
+<tr tabindex="0" data-n="9"><td class="n">10</td><td class="sec">Stanza 3</td><td class="l"><span class="w">Low</span> <span class="w">roof,</span> <span class="w">strong</span> <span class="w">pediment,</span> <span class="w">cornice</span> <span class="w">watchin&#x27;</span> <span class="w">it</span> <span class="w">all.</span></td><td class="q"><span class="qt">Roofline Description: Low-Pitched, Pediment, Projecting Cornice, Palmettes, Egg &amp; Dart Molding, Foliate Brackets.</span></td><td class="r"><span class="sr s-survey">Washington Square Park (1893),&nbsp;p.&thinsp;1</span></td></tr>
+<tr tabindex="0" data-n="10"><td class="n">11</td><td class="sec">Stanza 3</td><td class="l"><span class="w">Egg</span> <span class="w">and</span> <span class="w">dart</span> <span class="w">details,</span> <span class="w">palmettes</span> <span class="w">in</span> <span class="w">formation,</span></td><td class="q"><span class="qt">Egg &amp; Dart Molding, Leaf &amp; Dart, Bead Molding, Rosettes... Palmettes, Egg &amp; Dart Molding</span></td><td class="r"><span class="sr s-survey">Washington Square Park (1893),&nbsp;p.&thinsp;1</span></td></tr>
+<tr tabindex="0" data-n="11"><td class="n">12</td><td class="sec">Stanza 3</td><td class="l"><span class="w">Arched</span> <span class="w">doors</span> <span class="w">swing</span> <span class="w">wide,</span> <span class="w">an</span> <span class="w">open-handed</span> <span class="w">invitation.</span></td><td class="q"><span class="qt">Entrance Description: Italianate Enframement, Round Arched, Foliate Brackets, Rosettes, Hooded Portico, Corinthian Columns... Dark Wood Panelled Double Doors</span></td><td class="r"><span class="sr s-survey">Washington Square Park (1893),&nbsp;p.&thinsp;1</span></td></tr>
+<tr tabindex="0" data-n="12"><td class="n">13</td><td class="sec">Stanza 4</td><td class="l"><span class="w">LaFarge</span> <span class="w">glass</span> <span class="w">shimmerin&#x27;,</span> <span class="w">twelve</span> <span class="w">visions</span> <span class="w">in</span> <span class="w">color,</span></td><td class="q"><span class="qt">the church has twelve stained glass windows executed by John LaFarge</span></td><td class="r"><span class="sr s-book">Greenwich Village (1963),&nbsp;p.&thinsp;28</span></td></tr>
+<tr tabindex="0" data-n="13"><td class="n">14</td><td class="sec">Stanza 4</td><td class="l"><span class="w">Saints,</span> <span class="w">angels,</span> <span class="w">secrets,</span> <span class="w">every</span> <span class="w">panel</span> <span class="w">hit</span> <span class="w">harder.</span></td><td class="q"><span class="qt">15-foot lancet windows depicting evangelists, saints and other religious figures in the artist&#x27;s innovative &#x27;opalescent glass&#x27; style... Called &#x27;Angel in Adoration&#x27;, the lovely figure there... has the face of Mary Whitney, LaFarge&#x27;s mistress.</span></td><td class="r"><span class="sr s-book">Secret New York, An Unusual Guide (2019),&nbsp;p.&thinsp;141</span></td></tr>
+<tr tabindex="0" data-n="14"><td class="n">15</td><td class="sec">Stanza 4</td><td class="l"><span class="w">Crafted</span> <span class="w">marble</span> <span class="w">figures,</span> <span class="w">carved</span> <span class="w">legends</span> <span class="w">in</span> <span class="w">stone,</span></td><td class="q"><span class="qt">A charming bas-relief of floating angels by Augustus Saint-Gaudens guards the baptismal pool.</span><br><br><span class="qt">Marble relief, S wall of chancel (after Saint-Gaudens&#x27; plans), Herbert Adams.</span></td><td class="r"><span class="sr s-book">Sacred Havens (2001),&nbsp;p.&thinsp;235</span><br><br><span class="sr s-book">AIA Guide, 3rd edition (1988),&nbsp;p.&thinsp;114</span></td></tr>
+<tr tabindex="0" data-n="15" class="bare"><td class="n">16</td><td class="sec">Stanza 4</td><td class="l"><span class="w">Art</span> <span class="w">breathin&#x27;</span> <span class="w">through</span> <span class="w">the</span> <span class="w">walls,</span> <span class="w">talkin&#x27;</span> <span class="w">history&#x27;s</span> <span class="w">tone.</span></td><td class="q"><span class="nosrc">not in the citation table</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="16" class="bare"><td class="n">17</td><td class="sec">Stanza 5</td><td class="l"><span class="w">This</span> <span class="w">ain&#x27;t</span> <span class="w">just</span> <span class="w">a</span> <span class="w">building,</span> <span class="w">nah,</span> <span class="w">it&#x27;s</span> <span class="w">purpose</span> <span class="w">in</span> <span class="w">brick,</span></td><td class="q"><span class="nosrc">not in the citation table</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="17"><td class="n">18</td><td class="sec">Stanza 5</td><td class="l"><span class="w">Born</span> <span class="w">from</span> <span class="w">a</span> <span class="w">mission,</span> <span class="w">humanitarian</span> <span class="w">script.</span></td><td class="q"><span class="qt">Edward Judson&#x27;s own mission was here—to provide health, nutrition, education, and recreation programs in what was then a poor immigrant neighborhood.</span></td><td class="r"><span class="sr s-book">The Spiritual Traveler New York City (2001),&nbsp;p.&thinsp;169</span></td></tr>
+<tr tabindex="0" data-n="18"><td class="n">19</td><td class="sec">Stanza 5</td><td class="l"><span class="w">Edward</span> <span class="w">Judson</span> <span class="w">paid</span> <span class="w">homage</span> <span class="w">to</span> <span class="w">a</span> <span class="w">life</span> <span class="w">overseas,</span></td><td class="q"><span class="qt">The Reverend Edward Judson planned the church and named it for his father, Adoniram Judson (1788-1850), who in 1811 became the first American missionary to travel to Burma.</span></td><td class="r"><span class="sr s-book">Sacred Havens (2001),&nbsp;p.&thinsp;235</span></td></tr>
+<tr tabindex="0" data-n="19"><td class="n">20</td><td class="sec">Stanza 5</td><td class="l"><span class="w">Faith</span> <span class="w">turned</span> <span class="w">to</span> <span class="w">action,</span> <span class="w">not</span> <span class="w">just</span> <span class="w">words,</span> <span class="w">just</span> <span class="w">deeds.</span></td><td class="q"><span class="qt">Faithful to its history as a center for liberal politics, Judson has an energetic congregation that supports civil liberties</span></td><td class="r"><span class="sr s-book">Sacred Havens (2001),&nbsp;p.&thinsp;235</span></td></tr>
+<tr tabindex="0" data-n="20"><td class="n">21</td><td class="sec">Stanza 6</td><td class="l"><span class="w">Rich</span> <span class="w">with</span> <span class="w">the</span> <span class="w">poor,</span> <span class="w">no</span> <span class="w">divide</span> <span class="w">in</span> <span class="w">the</span> <span class="w">room,</span></td><td class="q"><span class="qt">Edward&#x27;s dream was to serve gentry and immigrants. &#x27;If the rich and poor are ever to meet together,&#x27; he said, &#x27;it must be in the poor man&#x27;s territory.&#x27;</span></td><td class="r"><span class="sr s-book">From Abyssinian to Zion (2004),&nbsp;p.&thinsp;119</span></td></tr>
+<tr tabindex="0" data-n="21"><td class="n">22</td><td class="sec">Stanza 6</td><td class="l"><span class="w">Health</span> <span class="w">care,</span> <span class="w">skills</span> <span class="w">taught,</span> <span class="w">hope</span> <span class="w">breaking</span> <span class="w">the</span> <span class="w">gloom.</span></td><td class="q"><span class="qt">The church was open all week, offering health care, employment guidance, sewing classes, even firewood and fresh milk.</span></td><td class="r"><span class="sr s-book">From Abyssinian to Zion (2004),&nbsp;p.&thinsp;119</span></td></tr>
+<tr tabindex="0" data-n="22"><td class="n">23</td><td class="sec">Stanza 6</td><td class="l"><span class="w">Rockefeller</span> <span class="w">backed</span> <span class="w">it,</span> <span class="w">but</span> <span class="w">the</span> <span class="w">soul</span> <span class="w">stayed</span> <span class="w">grassroots,</span></td><td class="q"><span class="qt">The Rockefeller family donated the corner lot to start a more diverse church that would care for both the Italian immigrants who were pouring into the Village and the wealthy neighbors who lived nearby.</span><br><br><span class="qt">John D. Rockefeller supported young Judson&#x27;s goals, so he made a generous contribution for the building.</span></td><td class="r"><span class="sr s-book">Sacred Havens (2001),&nbsp;p.&thinsp;235</span><br><br><span class="sr s-book">The Spiritual Traveler New York City (2001),&nbsp;p.&thinsp;169</span></td></tr>
+<tr tabindex="0" data-n="23"><td class="n">24</td><td class="sec">Stanza 6</td><td class="l"><span class="w">Social</span> <span class="w">fire</span> <span class="w">lit,</span> <span class="w">yeah,</span> <span class="w">that&#x27;s</span> <span class="w">permanent</span> <span class="w">truth.</span></td><td class="q"><span class="qt">Judson and his parishioners established a durable tradition of social activism, sponsoring cooking and sewing classes, a health center, and employment services.</span></td><td class="r"><span class="sr s-book">The Encyclopedia of New York (2010),&nbsp;p.&thinsp;688</span></td></tr>
+<tr tabindex="0" data-n="24"><td class="n">25</td><td class="sec">Stanza 7</td><td class="l"><span class="w">Then</span> <span class="w">the</span> <span class="w">culture</span> <span class="w">ignited,</span> <span class="w">mid-century</span> <span class="w">spark,</span></td><td class="q"><span class="qt">In the 1950s and 1960s, it opened itself to artists, dancers, poets, and performers.</span></td><td class="r"><span class="sr s-book">From Abyssinian to Zion (2004),&nbsp;p.&thinsp;119</span></td></tr>
+<tr tabindex="0" data-n="25"><td class="n">26</td><td class="sec">Stanza 7</td><td class="l"><span class="w">Artists</span> <span class="w">took</span> <span class="w">the</span> <span class="w">stage,</span> <span class="w">left</span> <span class="w">a</span> <span class="w">permanent</span> <span class="w">mark.</span></td><td class="q"><span class="qt">In the 1950s and 1960s, it opened itself to artists, dancers, poets, and performers.</span></td><td class="r"><span class="sr s-book">From Abyssinian to Zion (2004),&nbsp;p.&thinsp;119</span></td></tr>
+<tr tabindex="0" data-n="26"><td class="n">27</td><td class="sec">Stanza 7</td><td class="l"><span class="w">Paint,</span> <span class="w">movement,</span> <span class="w">sound,</span> <span class="w">rules</span> <span class="w">shattered</span> <span class="w">on</span> <span class="w">sight,</span></td><td class="q"><span class="qt">this church became a cultural hub of Washington Square Park in the 1950s, embracing the community&#x27;s diverse artistic character through poetry, dance, art, music, and film.</span></td><td class="r"><span class="sr s-book">Andy Warhol&#x27;s New York (2011),&nbsp;p.&thinsp;112</span></td></tr>
+<tr tabindex="0" data-n="27"><td class="n">28</td><td class="sec">Stanza 7</td><td class="l"><span class="w">Judson</span> <span class="w">Dance</span> <span class="w">Theater</span> <span class="w">changed</span> <span class="w">motion</span> <span class="w">overnight.</span></td><td class="q"><span class="qt">The collective existed through 1964, producing 20 performances and influencing postmodern American dance in the decades that followed.</span></td><td class="r"><span class="sr s-book">The Encyclopedia of New York (2010),&nbsp;p.&thinsp;688</span></td></tr>
+<tr tabindex="0" data-n="28"><td class="n">29</td><td class="sec">Stanza 8</td><td class="l"><span class="w">Off-off</span> <span class="w">Broadway</span> <span class="w">voices,</span> <span class="w">poets</span> <span class="w">cutting</span> <span class="w">deep,</span></td><td class="q"><span class="qt">Judson is also considered to be one of the city&#x27;s first stages for off-off-Broadway theater, a form of intimate, edgy theater that began in the 1960s.</span></td><td class="r"><span class="sr s-book">Adventures in Old New York (2016),&nbsp;p.&thinsp;211</span></td></tr>
+<tr tabindex="0" data-n="29" class="bare"><td class="n">30</td><td class="sec">Stanza 8</td><td class="l"><span class="w">Village</span> <span class="w">nights</span> <span class="w">wide</span> <span class="w">awake</span> <span class="w">while</span> <span class="w">the</span> <span class="w">city</span> <span class="w">wouldn&#x27;t</span> <span class="w">sleep.</span></td><td class="q"><span class="nosrc">not in the citation table</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="30"><td class="n">31</td><td class="sec">Stanza 8</td><td class="l"><span class="w">Free</span> <span class="w">speech,</span> <span class="w">civil</span> <span class="w">rights,</span> <span class="w">resistance</span> <span class="w">held</span> <span class="w">strong,</span></td><td class="q"><span class="qt">he led the congregation in reform politics and civil rights.</span></td><td class="r"><span class="sr s-book">All Around the Town (1990),&nbsp;p.&thinsp;128</span></td></tr>
+<tr tabindex="0" data-n="31"><td class="n">32</td><td class="sec">Stanza 8</td><td class="l"><span class="w">Folk</span> <span class="w">songs</span> <span class="w">in</span> <span class="w">the</span> <span class="w">park</span> <span class="w">when</span> <span class="w">the</span> <span class="w">system</span> <span class="w">was</span> <span class="w">wrong.</span></td><td class="q"><span class="qt">In 1961 the church won the hearts of the neighborhood by helping to overturn the police ban on folksinging in the park.</span></td><td class="r"><span class="sr s-book">All Around the Town (1990),&nbsp;p.&thinsp;128</span></td></tr>
+<tr tabindex="0" data-n="32"><td class="n">33</td><td class="sec">Stanza 9</td><td class="l"><span class="w">AIDS</span> <span class="w">crisis</span> <span class="w">hit</span> <span class="w">hard,</span> <span class="w">they</span> <span class="w">answered</span> <span class="w">the</span> <span class="w">call,</span></td><td class="q"><span class="qt">protesting against indifference to the AIDS epidemic.</span><br><br><span class="qt">later donated space for trials of an experimental AIDS drug.</span></td><td class="r"><span class="sr s-book">All Around the Town (1990),&nbsp;p.&thinsp;128</span><br><br><span class="sr s-book">The Encyclopedia of New York (2010),&nbsp;p.&thinsp;688</span></td></tr>
+<tr tabindex="0" data-n="33"><td class="n">34</td><td class="sec">Stanza 9</td><td class="l"><span class="w">Peace</span> <span class="w">over</span> <span class="w">violence,</span> <span class="w">justice</span> <span class="w">for</span> <span class="w">all.</span></td><td class="q"><span class="qt">Politically, the church supported abortion rights, the peace movement, and gay and lesbian rights</span></td><td class="r"><span class="sr s-book">The Encyclopedia of New York (2010),&nbsp;p.&thinsp;688</span></td></tr>
+<tr tabindex="0" data-n="34"><td class="n">35</td><td class="sec">Stanza 9</td><td class="l"><span class="w">Now</span> <span class="w">towers</span> <span class="w">creep</span> <span class="w">closer,</span> <span class="w">cast</span> <span class="w">shadows</span> <span class="w">on</span> <span class="w">stone,</span></td><td class="q"><span class="qt">the real issue remained the widespread anger over the construction by NYU of yet another tall building on the south side of Washington Square, thus further altering its historic character and threatening to rob it of precious sunshine.</span></td><td class="r"><span class="sr s-book">New York 2000 (2006),&nbsp;p.&thinsp;363</span></td></tr>
+<tr tabindex="0" data-n="35"><td class="n">36</td><td class="sec">Stanza 9</td><td class="l"><span class="w">But</span> <span class="w">the</span> <span class="w">campanile</span> <span class="w">stands,</span> <span class="w">sayin&#x27;</span> <span class="w">&quot;This</span> <span class="w">land&#x27;s</span> <span class="w">known.&quot;</span></td><td class="q"><span class="qt">drew attention to the larger issue of the impact NYU&#x27;s proposed building would have on the Judson Memorial Church and especially on its campanile, which would no longer be silhouetted against the sky when viewed from Washington Square.</span></td><td class="r"><span class="sr s-book">New York 2000 (2006),&nbsp;p.&thinsp;363</span></td></tr>
+<tr tabindex="0" data-n="36"><td class="n">37</td><td class="sec">Stanza 10</td><td class="l"><span class="w">Preserve</span> <span class="w">what</span> <span class="w">we&#x27;re</span> <span class="w">built</span> <span class="w">from,</span> <span class="w">don&#x27;t</span> <span class="w">erase</span> <span class="w">the</span> <span class="w">past,</span></td><td class="q"><span class="qt">preservationists and other community activists were concerned about the impact the new law school building would have on the neighborhood as a whole and especially on Washington Square.</span></td><td class="r"><span class="sr s-book">New York 2000 (2006),&nbsp;p.&thinsp;363</span></td></tr>
+<tr tabindex="0" data-n="37"><td class="n">38</td><td class="sec">Stanza 10</td><td class="l"><span class="w">This</span> <span class="w">ain&#x27;t</span> <span class="w">nostalgia,</span> <span class="w">it&#x27;s</span> <span class="w">a</span> <span class="w">legacy</span> <span class="w">cast.</span></td><td class="q"><span class="qt">This structure, a city, state, and federal landmark, is regarded as an architectural masterpiece</span></td><td class="r"><span class="sr s-book">The Encyclopedia of New York (2010),&nbsp;p.&thinsp;688</span></td></tr>
+<tr tabindex="0" data-n="38"><td class="n">39</td><td class="sec">Stanza 10</td><td class="l"><span class="w">From</span> <span class="w">old</span> <span class="w">city</span> <span class="w">maps</span> <span class="w">to</span> <span class="w">this</span> <span class="w">church</span> <span class="w">that</span> <span class="w">remains,</span></td><td class="q"><span class="qt">In the 1897 Bromleys Atlas, on 55 Washington Square South, there is written &#x27;Judson Mem. Bap. Ch.&#x27; as well as reference to 1 Structure; 3.5 Story Brick building.</span></td><td class="r"><span class="sr s-survey">1897 Bromleys Atlas,&nbsp;p.&thinsp;16</span></td></tr>
+<tr tabindex="0" data-n="39" class="bare"><td class="n">40</td><td class="sec">Stanza 10</td><td class="l"><span class="w">Judson</span> <span class="w">Memorial</span> <span class="w">echoing</span> <span class="w">through</span> <span class="w">New</span> <span class="w">York&#x27;s</span> <span class="w">veins.</span></td><td class="q"><span class="nosrc">not in the citation table</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="40" class="bare"><td class="n">41</td><td class="sec">Stanza 11</td><td class="l"><span class="w">So</span> <span class="w">remember</span> <span class="w">the</span> <span class="w">name</span> <span class="w">when</span> <span class="w">you</span> <span class="w">walk</span> <span class="w">through</span> <span class="w">the</span> <span class="w">square,</span></td><td class="q"><span class="nosrc">not in the citation table</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="41"><td class="n">42</td><td class="sec">Stanza 11</td><td class="l"><span class="w">Five-Five</span> <span class="w">Washington</span> <span class="w">South,</span> <span class="w">truth</span> <span class="w">carved</span> <span class="w">in</span> <span class="w">the</span> <span class="w">air.</span></td><td class="q"><span class="qt">55 Washington Square South (at Thompson St.)</span></td><td class="r"><span class="sr s-book">Sacred Havens (2001),&nbsp;p.&thinsp;235</span></td></tr>
+<tr tabindex="0" data-n="42" class="bare"><td class="n">43</td><td class="sec">Stanza 11</td><td class="l"><span class="w">Not</span> <span class="w">fiction,</span> <span class="w">not</span> <span class="w">myth,</span> <span class="w">just</span> <span class="w">the</span> <span class="w">city</span> <span class="w">revealed,</span></td><td class="q"><span class="nosrc">not in the citation table</span></td><td class="r"><span class="nosrc">&mdash;</span></td></tr>
+<tr tabindex="0" data-n="43"><td class="n">44</td><td class="sec">Stanza 11</td><td class="l"><span class="w">A</span> <span class="w">landmark</span> <span class="w">of</span> <span class="w">action,</span> <span class="w">real,</span> <span class="w">rooted,</span> <span class="w">and</span> <span class="w">real.</span></td><td class="q"><span class="qt">Judson Memorial Baptist Church (LM)</span></td><td class="r"><span class="sr s-book">The Spiritual Traveler New York City (2001),&nbsp;p.&thinsp;169</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <aside class="scans" id="scans">
+        <p class="scanidle">The page behind each citation appears here.
+          Hover any row to call one up.</p>
+      </aside>
+    </div>
+  </div>
+
+  <div class="stage" style="margin-top:34px">
+    <div class="charthead"><h2>Every work cited has a page on file</h2></div>
+    <p class="chartnote" style="max-width:92ch">All 17 works the table draws on can be opened here, across 22 pages, and every one of the 35 rows that carries a quote opens the page it rests on. The 9 rows the chart leaves bare are bare because the table does not reach them, not because a page is missing.</p>
+
+  </div>
+
+  <div class="stage" style="margin-top:34px">
+    <div class="charthead"><h2>On file, but not cited</h2></div>
+    <p class="chartnote" style="max-width:92ch">5 pages were supplied that the table does
+      not draw on. They are research into the same building and they say useful things &mdash; the
+      campanile sentence the bridge all but quotes is on one of them &mdash; so they are kept
+      rather than dropped, but kept apart, because filing them against a row would say the song
+      cites them. Each one still opens.</p>
+    <table class="extra"><tbody>
+<tr tabindex="0" data-x="0"><td class="l">The City Observed (1979)</td><td class="r">entry I H 4</td></tr>
+<tr tabindex="0" data-x="1"><td class="l">The City Observed (1979)</td><td class="r">entry I H 4, continued</td></tr>
+<tr tabindex="0" data-x="2"><td class="l">Architectural Guidebook (1994–2002)</td><td class="r">p. 79</td></tr>
+<tr tabindex="0" data-x="3"><td class="l">One Thousand New York Buildings (2002)</td><td class="r">entry 212</td></tr>
+<tr tabindex="0" data-x="4"><td class="l">One Thousand New York Buildings (2002)</td><td class="r">entry 212, plates</td></tr>
+    </tbody></table>
+  </div>
+
+  <footer>&copy; Pinball Publishing</footer>
+  <div class="lb" id="lb" hidden><button class="lbx" id="lbx" type="button">Close</button>
+    <img id="lbimg" alt=""><div class="lbcap" id="lbcap"></div></div>
+</main>
+
+<script>
+// Each take is a separate recording of the same 44 lines, so each carries its
+// own word timings. The chart does not change between them.
+var SRC = {"lpc":{"s":"Landmarks Preservation Commission","kind":"survey","p":"1"},"warhol":{"s":"Andy Warhol's New York (2011)","kind":"book","p":"112"},"spirit":{"s":"The Spiritual Traveler New York City (2001)","kind":"book","p":"169","partial":"One of the four quotes is on this page — the yellow brick and terra-cotta. The other three (Edward Judson's mission, Rockefeller's contribution, the LM landmark mark) sit on the facing p. 168, which is not on file."},"secret":{"s":"Secret New York, An Unusual Guide (2019)","kind":"book","p":"141"},"heritage":{"s":"The Heritage of New York (1970)","kind":"book","p":"122"},"havens":{"s":"Sacred Havens (2001)","kind":"book","p":"235"},"encyc":{"s":"The Encyclopedia of New York (2010)","kind":"book","p":"688"},"glory":{"s":"Glory in Gotham (2001)","kind":"book","p":"53"},"brom":{"s":"1897 Bromleys Atlas","kind":"survey","p":"16"},"adv":{"s":"Adventures in Old New York (2016)","kind":"book","p":"211"},"around":{"s":"All Around the Town (1990)","kind":"book","p":"128"},"ny2000":{"s":"New York 2000 (2006)","kind":"book","p":"363"},"ny1900":{"s":"New York 1900 (1983)","kind":"book","p":"110"},"gv63":{"s":"Greenwich Village (1963)","kind":"book","p":"28"},"aia":{"s":"AIA Guide, 3rd edition (1988)","kind":"book","p":"114"},"wsp":{"s":"Washington Square Park (1893)","kind":"survey","p":"1"},"abys":{"s":"From Abyssinian to Zion (2004)","kind":"book","p":"119"}}, LEAF = {"aia":[{"f":"aia-guide-3rd-edition-1988-p-114.jpg","label":"p. 114","read":"the entry gives 55 Washington Sq. S., 1892, McKim, Mead & White, and names LaFarge's glass and the Herbert Adams marble relief in the same breath"}],"abys":[{"f":"from-abyssinian-to-zion-2004-p-119.jpg","label":"p. 119","read":"the whole social half of the song is on this one page: Adoniram, the rich-and-poor line, the week-long programmes, and the 1950s turn to artists"}],"ny2000":[{"f":"new-york-2000-2006-p-363.jpg","label":"p. 363","read":"NYU's expansion and the 1999 sale of Judson House; the tall-building anger is in the right-hand column"},{"f":"new-york-2000-2006-p-364.jpg","label":"p. 364","read":"the Landmarks Conservancy on the campanile 'no longer silhouetted against the sky'"}],"havens":[{"f":"sacred-havens-2001-p-235.jpg","label":"p. 235","read":"the whole Judson entry: Rockefeller's corner lot, Adoniram and Burma, the Saint-Gaudens bas-relief, the liberal-politics line and the address — all five quotes are on this page"}],"around":[{"f":"all-around-the-town-1990-p-128.jpg","label":"p. 128","read":"the 55 Washington Square South entry, with Howard Moody, the 1961 folksinging ban and the AIDS line — all three quotes are on this page"}],"gv63":[{"f":"greenwich-village-1963-p-28.jpg","label":"p. 28","read":"entry 541.2: amber brick, the Lombard campanile, the twelve LaFarge windows — both quotes are on this page"}],"encyc":[{"f":"the-encyclopedia-of-new-york-2010-p-688.jpg","label":"p. 688","read":"the Judson Dance Theatre entry and the start of the Judson Memorial Church entry"},{"f":"the-encyclopedia-of-new-york-2010-p-689.jpg","label":"p. 689","read":"where the entry continues: the social-activism sentence, and the one sentence carrying both the peace-and-rights politics and the AIDS drug trials"}],"spirit":[{"f":"the-spiritual-traveler-new-york-city-2001-p-169.jpg","label":"p. 169","read":"the architecture description, with the yellow brick and creamy terra-cotta trim"}],"glory":[{"f":"glory-in-gotham-2001-p-53.jpg","label":"p. 53","read":"the Judson entry, headed 55 Washington Square South and “Designated landmark”; the Stanford White sentence and the 1890-to-1893 dating are in the second paragraph"}],"ny1900":[{"f":"new-york-1900-1983-p-110.jpg","label":"p. 110","read":"Russell Sturgis's words quoted in full, with San Miniato al Monte named; the Judson paragraph is the second in the left column"},{"f":"new-york-1900-1983-p-111.jpg","label":"p. 111","read":"the continuation"}],"secret":[{"f":"secret-new-york-2019-p-141.jpg","label":"p. 141","read":"“Angel in Adoration at Judson Memorial Church” — the opalescent-glass line and Mary Whitney's face, both on this page"},{"f":"secret-new-york-2019-p-141-continued.jpg","label":"p. 141, continued","read":"the continuation"}],"adv":[{"f":"adventures-in-old-new-york-2016-p-211.jpg","label":"p. 211","read":"entry 12, “No Ordinary Church”; the off-off-Broadway sentence closes the paragraph"}],"warhol":[{"f":"andy-warhols-new-york-2011-p-112.jpg","label":"p. 112","read":"entry 74; the cultural-hub sentence opens the paragraph, and the Judson Dance Theater is named three lines down"}],"heritage":[{"f":"the-heritage-of-new-york-1970-p-122.jpg","label":"p. 122","read":"entry 60, with the address as the quote gives it — and a photograph of the 1963 landmark plaque, which dates the church to 1892 and names McKim Mead and White, La Farge, Herbert Adams and Saint-Gaudens in its own words"},{"f":"the-heritage-of-new-york-1970-p-123.jpg","label":"p. 123","read":"the facing page"}],"wsp":[{"f":"washington-square-park-1893-p-1.jpg","label":"p. 1","read":"all five quotes are on this card, word for word: the style list, the limestone-and-terra-cotta base with the recessed round-arched windows, the entrance, the egg-and-dart run, and the roofline sentence that closes it","rec":true}],"lpc":[{"f":"washington-square-park-1893-p-1.jpg","label":"p. 1","read":"the same LPC record the table cites here: its attribution line reads LPC, (1893) Washington Square Park, 1893, p. 1","rec":true,"note":"the date is carried by that attribution line. The sentence quoted in the table, ‘Was built in 1893.’, is not written on the card as text."}],"brom":[{"f":"1897-bromleys-atlas-plate-11.jpg","label":"plate 11","read":"block 541, at the corner of Washington Square South and Thompson Street: the lot is lettered JUDSON MEM. BAP. CH. and carried in the pink the plate uses for brick","note":"the sheet is headed Plate 11; the table’s p. 16 is its position in the PDF, not the printed plate. The 1 structure and 3½ story marks are the small annotations inside the lot, at the limit of what this scan resolves."}]}, EXTRA = [{"f":"the-city-observed-1979-entry-i-h-4.jpg","title":"The City Observed (1979)","p":"entry I H 4","read":"Goldberger on McKim, Mead & White's 'essay in Italian Renaissance design', and the campanile as 'just right'"},{"f":"the-city-observed-1979-entry-i-h-4-continued.jpg","title":"The City Observed (1979)","p":"entry I H 4, continued","read":"the campanile sentence finishes here: 'a punctuation mark, a second voice to shout out after a theme established by the Arch'"},{"f":"architectural-guidebook-1994-2002-p-79.jpg","title":"Architectural Guidebook (1994–2002)","p":"p. 79","read":"Stanford White, San Miniato al Monte, yellow Roman brick with terra-cotta ornament, 1892 with the tower 1895"},{"f":"one-thousand-new-york-buildings-2002-no-212.jpg","title":"One Thousand New York Buildings (2002)","p":"entry 212","read":"'this Italian Renaissance church and the adjoining bell tower are built of Roman brick and terra-cotta' — and dates it 1893"},{"f":"one-thousand-new-york-buildings-2002-no-212-plates.jpg","title":"One Thousand New York Buildings (2002)","p":"entry 212, plates","read":"the facing plate page; Judson is the first photograph"}], ROWSRC = [[],["heritage"],[],["lpc","abys"],[],["glory"],["wsp","ny1900"],["spirit","gv63"],["wsp"],["wsp"],["wsp"],["wsp"],["gv63"],["secret"],["havens","aia"],[],[],["spirit"],["havens"],["havens"],["abys"],["abys"],["havens","spirit"],["encyc"],["abys"],["abys"],["warhol"],["encyc"],["adv"],[],["around"],["around"],["around","encyc"],["encyc"],["ny2000"],["ny2000"],["ny2000"],["encyc"],["brom"],[],[],["havens"],[],["spirit"]], TAKES = [{"label":"Take 1","bar":"2 min 19 s","au":"assets/media/take1.mp3","wt":[{"t":0.06,"w":[[0.06,"Yo,"],[0.7,"check"],[0.94,"it,"],[2.16,"let"],[2.3,"me"],[2.46,"school"],[2.76,"you"],[2.92,"on"],[3.04,"the"],[3.2,"corner"],[3.58,"of"],[3.7,"the"],[3.82,"square,"]]},{"t":4.98,"w":[[4.98,"Five-Five"],[5.54,"Washington"],[6.06,"South,"],[7.12,"yeah,"],[7.42,"history"],[7.86,"in"],[7.98,"the"],[8.2,"air."]]},{"t":8.5,"w":[[8.5,"Judson"],[8.84,"Memorial"],[9.46,"standin',"],[9.9,"stone"],[10.26,"heart,"],[10.6,"heavy"],[10.92,"roots,"]]},{"t":11.28,"w":[[11.28,"Built"],[11.54,"in"],[11.64,"the"],[11.78,"1890s,"],[12.7,"still"],[13.02,"speakin'"],[13.38,"gospel"],[13.78,"truth."]]},{"t":14.12,"w":[[14.12,"Designed"],[14.5,"by"],[14.68,"giants,"],[15.04,"that"],[15.18,"classic"],[15.58,"city"],[15.9,"mindframe,"]]},{"t":16.66,"w":[[16.66,"White"],[16.84,"with"],[16.98,"McKim,"],[17.5,"Mead"],[17.7,"and"],[17.84,"White,"],[18.06,"etched"],[18.24,"deep"],[18.44,"in"],[18.52,"the"],[18.72,"skyline."]]},{"t":19.28,"w":[[19.28,"Italianate"],[19.96,"soul,"],[20.34,"Romanesque"],[21.04,"weight,"],[21.42,"Renaissance"],[22.08,"flair,"]]},{"t":22.48,"w":[[22.48,"Amber"],[22.8,"brick"],[23.12,"glowin',"],[23.68,"terra-cotta"],[24.42,"in"],[24.56,"the"],[24.78,"air."]]},{"t":25.04,"w":[[25.04,"Limestone"],[25.66,"base"],[25.94,"steady,"],[26.3,"pilasters"],[26.86,"rise"],[27.2,"tall,"]]},{"t":27.52,"w":[[27.52,"Low"],[27.76,"roof,"],[28.04,"strong"],[28.46,"pediment,"],[28.96,"cornice"],[29.5,"watchin'"],[29.9,"it"],[30.08,"all."]]},{"t":30.76,"w":[[30.76,"Egg"],[30.9,"and"],[31.1,"dart"],[31.44,"details,"],[32.06,"palmettes"],[32.54,"in"],[32.66,"formation,"]]},{"t":33.3,"w":[[33.3,"Arched"],[33.54,"doors"],[33.84,"swing"],[34.12,"wide,"],[34.46,"an"],[34.64,"open-handed"],[35.32,"invitation."]]},{"t":36.2,"w":[[36.2,"LaFarge"],[36.7,"glass"],[37.08,"shimmerin',"],[37.58,"twelve"],[37.96,"visions"],[38.3,"in"],[38.46,"color,"]]},{"t":39.02,"w":[[39.02,"Saints,"],[39.38,"angels,"],[39.72,"secrets,"],[40.3,"every"],[40.6,"panel"],[40.98,"hit"],[41.24,"harder."]]},{"t":41.82,"w":[[41.82,"Crafted"],[42.2,"marble"],[42.56,"figures,"],[43.06,"carved"],[43.42,"legends"],[43.76,"in"],[43.94,"stone,"]]},{"t":44.6,"w":[[44.6,"Art"],[44.8,"breathin'"],[45.16,"through"],[45.38,"the"],[45.54,"walls,"],[45.88,"talkin'"],[46.24,"history's"],[46.76,"tone."]]},{"t":47.64,"w":[[47.64,"This"],[47.8,"ain't"],[47.98,"just"],[48.2,"a"],[48.34,"building,"],[48.72,"nah,"],[48.88,"it's"],[49.06,"purpose"],[49.42,"in"],[49.6,"brick,"]]},{"t":50.5,"w":[[50.5,"Born"],[50.82,"from"],[51.02,"a"],[51.16,"mission,"],[51.52,"humanitarian"],[52.52,"script."]]},{"t":52.94,"w":[[52.94,"Edward"],[53.28,"Judson"],[53.66,"paid"],[53.98,"homage"],[54.38,"to"],[54.54,"a"],[54.68,"life"],[54.96,"overseas,"]]},{"t":56.18,"w":[[56.18,"Faith"],[56.48,"turned"],[56.68,"to"],[56.86,"action,"],[57.18,"not"],[57.36,"just"],[57.56,"words,"],[57.88,"just"],[58.08,"deeds."]]},{"t":59.04,"w":[[59.04,"Rich"],[59.34,"with"],[59.5,"the"],[59.68,"poor,"],[60.04,"no"],[60.22,"divide"],[60.62,"in"],[60.72,"the"],[60.88,"room,"]]},{"t":61.48,"w":[[61.48,"Health"],[61.8,"care,"],[62.1,"skills"],[62.52,"taught,"],[62.86,"hope"],[63.16,"breaking"],[63.5,"the"],[63.66,"gloom."]]},{"t":64.26,"w":[[64.26,"Rockefeller"],[64.94,"backed"],[65.32,"it,"],[65.66,"but"],[65.82,"the"],[66.0,"soul"],[66.34,"stayed"],[66.68,"grassroots,"]]},{"t":67.38,"w":[[67.38,"Social"],[67.78,"fire"],[68.16,"lit,"],[68.46,"yeah,"],[68.64,"that's"],[68.84,"permanent"],[69.32,"truth."]]},{"t":69.9,"w":[[69.9,"Then"],[70.06,"the"],[70.22,"culture"],[70.62,"ignited,"],[71.34,"mid-century"],[72.08,"spark,"]]},{"t":72.78,"w":[[72.78,"Artists"],[73.04,"took"],[73.2,"the"],[73.36,"stage,"],[74.12,"left"],[74.32,"a"],[74.48,"permanent"],[75.0,"mark."]]},{"t":75.58,"w":[[75.58,"Paint,"],[75.88,"movement,"],[76.3,"sound,"],[76.96,"rules"],[77.26,"shattered"],[77.62,"on"],[77.82,"sight,"]]},{"t":78.36,"w":[[78.36,"Judson"],[78.72,"Dance"],[79.04,"Theater"],[79.4,"changed"],[79.76,"motion"],[80.18,"overnight."]]},{"t":81.18,"w":[[81.18,"Off-off"],[81.72,"Broadway"],[82.18,"voices,"],[82.94,"poets"],[83.3,"cutting"],[83.66,"deep,"]]},{"t":84.0,"w":[[84.0,"Village"],[84.38,"nights"],[84.7,"wide"],[84.94,"awake"],[85.4,"while"],[85.56,"the"],[85.76,"city"],[86.08,"wouldn't"],[86.4,"sleep."]]},{"t":86.8,"w":[[86.8,"Free"],[87.1,"speech,"],[87.5,"civil"],[87.88,"rights,"],[88.42,"resistance"],[88.96,"held"],[89.22,"strong,"]]},{"t":89.66,"w":[[89.66,"Folk"],[90.0,"songs"],[90.42,"in"],[90.54,"the"],[90.72,"park"],[91.06,"when"],[91.22,"the"],[91.38,"system"],[91.74,"was"],[91.9,"wrong."]]},{"t":92.52,"w":[[92.52,"AIDS"],[92.8,"crisis"],[93.18,"hit"],[93.36,"hard,"],[94.08,"they"],[94.28,"answered"],[94.58,"the"],[94.74,"call,"]]},{"t":95.72,"w":[[95.72,"Peace"],[96.08,"over"],[96.36,"violence,"],[97.06,"justice"],[97.42,"for"],[97.64,"all."]]},{"t":98.2,"w":[[98.2,"Now"],[98.48,"towers"],[98.84,"creep"],[99.1,"closer,"],[99.56,"cast"],[99.86,"shadows"],[100.24,"on"],[100.42,"stone,"]]},{"t":100.94,"w":[[100.94,"But"],[101.1,"the"],[101.28,"campanile"],[101.92,"stands,"],[102.34,"sayin'"],[102.64,"\"This"],[102.9,"land's"],[103.24,"known.\""]]},{"t":103.94,"w":[[103.94,"Preserve"],[104.46,"what"],[104.62,"we're"],[104.82,"built"],[105.14,"from,"],[105.5,"don't"],[105.72,"erase"],[106.04,"the"],[106.2,"past,"]]},{"t":106.94,"w":[[106.94,"This"],[107.12,"ain't"],[107.26,"nostalgia,"],[108.0,"it's"],[108.18,"a"],[108.32,"legacy"],[108.86,"cast."]]},{"t":109.58,"w":[[109.58,"From"],[109.8,"old"],[110.08,"city"],[110.44,"maps"],[110.8,"to"],[110.94,"this"],[111.1,"church"],[111.36,"that"],[111.52,"remains,"]]},{"t":112.04,"w":[[112.04,"Judson"],[112.4,"Memorial"],[113.16,"echoing"],[113.6,"through"],[113.94,"New"],[114.16,"York's"],[114.52,"veins."]]},{"t":115.06,"w":[[115.06,"So"],[115.22,"remember"],[115.72,"the"],[115.9,"name"],[116.48,"when"],[116.64,"you"],[116.78,"walk"],[117.0,"through"],[117.12,"the"],[117.28,"square,"]]},{"t":117.74,"w":[[117.74,"Five-Five"],[118.38,"Washington"],[118.9,"South,"],[119.28,"truth"],[119.6,"carved"],[119.9,"in"],[120.02,"the"],[120.2,"air."]]},{"t":120.72,"w":[[120.72,"Not"],[121.04,"fiction,"],[121.46,"not"],[121.78,"myth,"],[122.1,"just"],[122.28,"the"],[122.46,"city"],[122.78,"revealed,"]]},{"t":123.72,"w":[[123.72,"A"],[123.86,"landmark"],[124.42,"of"],[124.66,"action,"],[125.66,"real,"],[126.74,"rooted,"],[127.04,"and"],[127.24,"real."]]}]},{"label":"Take 2","bar":"2 min 29 s","au":"assets/media/take2.mp3","wt":[{"t":0.06,"w":[[0.06,"Yo,"],[2.14,"check"],[2.36,"it,"],[2.78,"let"],[2.92,"me"],[3.08,"school"],[3.38,"you"],[3.54,"on"],[3.64,"the"],[3.8,"corner"],[4.2,"of"],[4.3,"the"],[4.42,"square,"]]},{"t":9.56,"w":[[9.56,"Five-Five"],[18.86,"Washington"],[19.38,"South,"],[19.82,"yeah,"],[20.06,"history"],[20.64,"in"],[20.76,"the"],[20.94,"air."]]},{"t":21.24,"w":[[21.24,"Judson"],[21.58,"Memorial"],[22.24,"standin',"],[22.64,"stone"],[23.0,"heart,"],[23.32,"heavy"],[23.64,"roots,"]]},{"t":23.96,"w":[[23.96,"Built"],[24.2,"in"],[24.32,"the"],[24.46,"1890s,"],[25.34,"still"],[25.66,"speakin'"],[26.0,"gospel"],[26.38,"truth."]]},{"t":26.72,"w":[[26.72,"Designed"],[27.18,"by"],[27.36,"giants,"],[27.88,"that"],[28.02,"classic"],[28.4,"city"],[28.74,"mindframe,"]]},{"t":29.44,"w":[[29.44,"White"],[29.62,"with"],[29.76,"McKim,"],[30.3,"Mead"],[30.48,"and"],[30.62,"White,"],[30.96,"etched"],[31.14,"deep"],[31.36,"in"],[31.44,"the"],[31.62,"skyline."]]},{"t":32.18,"w":[[32.18,"Italianate"],[32.84,"soul,"],[33.2,"Romanesque"],[33.84,"weight,"],[34.08,"Renaissance"],[34.72,"flair,"]]},{"t":35.1,"w":[[35.1,"Amber"],[35.4,"brick"],[35.7,"glowin',"],[36.26,"terra-cotta"],[36.98,"in"],[37.14,"the"],[37.32,"air."]]},{"t":37.58,"w":[[37.58,"Limestone"],[38.3,"base"],[38.56,"steady,"],[38.96,"pilasters"],[39.5,"rise"],[39.84,"tall,"]]},{"t":40.36,"w":[[40.36,"Low"],[40.56,"roof,"],[40.84,"strong"],[41.22,"pediment,"],[41.7,"cornice"],[42.24,"watchin'"],[42.64,"it"],[42.8,"all."]]},{"t":43.12,"w":[[43.12,"Egg"],[43.26,"and"],[43.44,"dart"],[43.74,"details,"],[44.44,"palmettes"],[44.94,"in"],[45.1,"formation,"]]},{"t":45.88,"w":[[45.88,"Arched"],[46.14,"doors"],[46.44,"swing"],[46.7,"wide,"],[47.06,"an"],[47.22,"open-handed"],[47.88,"invitation."]]},{"t":48.52,"w":[[48.52,"LaFarge"],[49.04,"glass"],[49.38,"shimmerin',"],[49.88,"twelve"],[50.24,"visions"],[50.58,"in"],[50.74,"color,"]]},{"t":51.22,"w":[[51.22,"Saints,"],[51.62,"angels,"],[51.94,"secrets,"],[52.66,"every"],[52.98,"panel"],[53.3,"hit"],[53.48,"harder."]]},{"t":53.96,"w":[[53.96,"Crafted"],[54.32,"marble"],[54.7,"figures,"],[55.2,"carved"],[55.54,"legends"],[55.86,"in"],[56.02,"stone,"]]},{"t":56.46,"w":[[56.46,"Art"],[56.68,"breathin'"],[57.02,"through"],[57.22,"the"],[57.38,"walls,"],[57.92,"talkin'"],[58.26,"history's"],[58.78,"tone."]]},{"t":59.28,"w":[[59.28,"This"],[59.46,"ain't"],[59.64,"just"],[59.82,"a"],[59.96,"building,"],[60.5,"nah,"],[60.8,"it's"],[60.98,"purpose"],[61.34,"in"],[61.5,"brick,"]]},{"t":61.88,"w":[[61.88,"Born"],[62.18,"from"],[62.36,"a"],[62.5,"mission,"],[63.22,"humanitarian"],[64.18,"script."]]},{"t":64.56,"w":[[64.56,"Edward"],[64.9,"Judson"],[65.26,"paid"],[65.6,"homage"],[66.14,"to"],[66.3,"a"],[66.46,"life"],[66.82,"overseas,"]]},{"t":67.62,"w":[[67.62,"Faith"],[67.96,"turned"],[68.18,"to"],[68.36,"action,"],[68.84,"not"],[69.0,"just"],[69.22,"words,"],[69.56,"just"],[69.86,"deeds."]]},{"t":70.36,"w":[[70.36,"Rich"],[70.68,"with"],[70.84,"the"],[71.02,"poor,"],[71.58,"no"],[71.72,"divide"],[72.14,"in"],[72.24,"the"],[72.42,"room,"]]},{"t":72.8,"w":[[72.8,"Health"],[73.12,"care,"],[73.4,"skills"],[73.78,"taught,"],[74.34,"hope"],[74.62,"breaking"],[74.94,"the"],[75.1,"gloom."]]},{"t":75.48,"w":[[75.48,"Rockefeller"],[76.16,"backed"],[76.42,"it,"],[76.84,"but"],[77.0,"the"],[77.18,"soul"],[77.48,"stayed"],[77.74,"grassroots,"]]},{"t":78.54,"w":[[78.54,"Social"],[78.9,"fire"],[79.26,"lit,"],[79.62,"yeah,"],[79.94,"that's"],[80.24,"permanent"],[80.74,"truth."]]},{"t":81.1,"w":[[81.1,"Then"],[81.24,"the"],[81.42,"culture"],[81.8,"ignited,"],[82.5,"mid-century"],[83.24,"spark,"]]},{"t":83.7,"w":[[83.7,"Artists"],[83.96,"took"],[84.14,"the"],[84.3,"stage,"],[85.04,"left"],[85.24,"a"],[85.36,"permanent"],[85.9,"mark."]]},{"t":86.42,"w":[[86.42,"Paint,"],[86.74,"movement,"],[87.1,"sound,"],[87.8,"rules"],[88.22,"shattered"],[88.6,"on"],[88.78,"sight,"]]},{"t":89.12,"w":[[89.12,"Judson"],[89.44,"Dance"],[89.78,"Theater"],[90.14,"changed"],[90.52,"motion"],[91.06,"overnight."]]},{"t":91.7,"w":[[91.7,"Off-off"],[92.2,"Broadway"],[92.84,"voices,"],[93.38,"poets"],[93.74,"cutting"],[94.08,"deep,"]]},{"t":94.6,"w":[[94.6,"Village"],[94.94,"nights"],[95.26,"wide"],[95.48,"awake"],[95.92,"while"],[96.1,"the"],[96.26,"city"],[96.6,"wouldn't"],[96.92,"sleep."]]},{"t":97.28,"w":[[97.28,"Free"],[97.54,"speech,"],[97.96,"civil"],[98.34,"rights,"],[99.02,"resistance"],[99.54,"held"],[99.84,"strong,"]]},{"t":100.36,"w":[[100.36,"Folk"],[100.66,"songs"],[100.96,"in"],[101.06,"the"],[101.24,"park"],[101.56,"when"],[101.7,"the"],[101.86,"system"],[102.22,"was"],[102.4,"wrong."]]},{"t":102.82,"w":[[102.82,"AIDS"],[103.08,"crisis"],[103.48,"hit"],[103.76,"hard,"],[104.44,"they"],[104.66,"answered"],[104.96,"the"],[105.12,"call,"]]},{"t":105.52,"w":[[105.52,"Peace"],[105.88,"over"],[106.16,"violence,"],[107.36,"justice"],[107.72,"for"],[107.94,"all."]]},{"t":108.26,"w":[[108.26,"Now"],[108.52,"towers"],[108.9,"creep"],[109.18,"closer,"],[109.76,"cast"],[110.04,"shadows"],[110.42,"on"],[110.56,"stone,"]]},{"t":110.92,"w":[[110.92,"But"],[111.08,"the"],[111.26,"campanile"],[111.9,"stands,"],[112.3,"sayin'"],[112.58,"\"This"],[112.82,"land's"],[113.14,"known.\""]]},{"t":113.46,"w":[[113.46,"Preserve"],[114.0,"what"],[114.16,"we're"],[114.34,"built"],[114.66,"from,"],[115.2,"don't"],[115.4,"erase"],[115.7,"the"],[115.88,"past,"]]},{"t":116.38,"w":[[116.38,"This"],[116.6,"ain't"],[116.84,"nostalgia,"],[117.74,"it's"],[117.94,"a"],[118.08,"legacy"],[118.6,"cast."]]},{"t":118.92,"w":[[118.92,"From"],[119.14,"old"],[119.42,"city"],[119.76,"maps"],[120.48,"to"],[120.62,"this"],[120.82,"church"],[121.16,"that"],[121.34,"remains,"]]},{"t":121.82,"w":[[121.82,"Judson"],[122.16,"Memorial"],[122.88,"echoing"],[123.38,"through"],[123.68,"New"],[123.9,"York's"],[124.22,"veins."]]},{"t":124.7,"w":[[124.7,"So"],[124.88,"remember"],[125.36,"the"],[125.56,"name"],[126.08,"when"],[126.24,"you"],[126.4,"walk"],[126.56,"through"],[126.72,"the"],[126.86,"square,"]]},{"t":127.3,"w":[[127.3,"Five-Five"],[127.96,"Washington"],[128.46,"South,"],[128.8,"truth"],[129.12,"carved"],[129.38,"in"],[129.5,"the"],[129.72,"air."]]},{"t":130.0,"w":[[130.0,"Not"],[130.28,"fiction,"],[130.68,"not"],[130.98,"myth,"],[131.52,"just"],[131.68,"the"],[131.84,"city"],[132.18,"revealed,"]]},{"t":132.88,"w":[[132.88,"A"],[133.06,"landmark"],[133.6,"of"],[133.8,"action,"],[134.26,"real,"],[134.6,"rooted,"],[134.92,"and"],[135.08,"real."]]}]}];
+var WT = TAKES[0].wt;
+(function () {
+  var a = document.getElementById('a'),
+      tb = document.getElementById('tb'),
+      tbox = document.getElementById('tbox');
+  var rows = [].slice.call(tb.rows);
+  var cur = -1;
+
+  function railOff() {
+    rows.forEach(function (tr) {
+      tr.classList.remove('on');
+      [].forEach.call(tr.querySelectorAll('td.l .w'), function (s) {
+        s.classList.remove('sung', 'now');
+      });
+    });
+  }
+
+  a.addEventListener('timeupdate', function () {
+    var t = a.currentTime + 0.12;
+    var n = -1;
+    for (var i = 0; i < WT.length; i++) { if (WT[i].t <= t) n = i; else break; }
+    if (n !== cur) {
+      cur = n;
+      railOff();
+      if (n >= 0 && rows[n]) {
+        rows[n].classList.add('on');
+        showFor(ROWSRC[n] || []);
+        tbox.scrollTo({ top: rows[n].offsetTop - tbox.clientHeight / 2, behavior: 'smooth' });
+      }
+    }
+    if (n >= 0 && WT[n] && rows[n]) {
+      var ws = rows[n].querySelectorAll('td.l .w');
+      WT[n].w.forEach(function (pair, k) {
+        if (!ws[k]) return;
+        var at = pair[0];
+        ws[k].classList.toggle('sung', at <= t);
+        ws[k].classList.toggle('now', at <= t && (!WT[n].w[k + 1] || WT[n].w[k + 1][0] > t));
+      });
+    }
+  });
+
+  // ---- takes -------------------------------------------------------------
+  // Switching take swaps the recording and its timings together. The playhead
+  // is not carried across: the same line sits at a different second in each.
+  var takesEl = document.getElementById('takes'),
+      barnote = document.getElementById('barnote'),
+      take = 0;
+  function paintTakes() {
+    [].forEach.call(takesEl.children, function (b, k) {
+      b.setAttribute('aria-checked', k === take ? 'true' : 'false');
+    });
+  }
+  function setTake(i, resume) {
+    if (i === take) return;
+    take = i;
+    WT = TAKES[i].wt;
+    cur = -1;
+    railOff();
+    a.pause();
+    a.src = TAKES[i].au;
+    a.load();
+    barnote.textContent = TAKES[i].bar;
+    paintTakes();
+    if (resume) a.play().catch(function () {});
+  }
+  if (TAKES.length > 1) {
+    takesEl.hidden = false;
+    barnote.hidden = true;
+    TAKES.forEach(function (t, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.innerHTML = t.label + '<small>' + t.bar + '</small>';
+      b.addEventListener('click', function () { setTake(i, !a.paused); });
+      takesEl.appendChild(b);
+    });
+    paintTakes();
+  }
+
+  function fit() {
+    var top = document.querySelector('.chartgrid').getBoundingClientRect().top;
+    document.documentElement.style.setProperty('--ch',
+      Math.max(260, innerHeight - top - 54) + 'px');
+  }
+  fit();
+  addEventListener('resize', fit);
+
+  var scansEl = document.getElementById('scans'), shown = null,
+      lb = document.getElementById('lb'), lbimg = document.getElementById('lbimg'),
+      lbcap = document.getElementById('lbcap');
+  function open_(src, cap) { lbimg.src = src; lbcap.innerHTML = cap; lb.hidden = false; }
+  function figure(k, p) {
+    // A page is on file, but that is not the same as the page carrying every
+    // quote the table hangs on the work. Where it does not, the caption says
+    // which quotes are here and which are still on a page nobody has sent.
+    var part = SRC[k].partial
+      ? '<br><span class="part">' + SRC[k].partial + '</span>' : '';
+    // And a leaf is not always a page of the work. Where what is on file is
+    // the archive's own record of the citation, the caption says so plainly,
+    // so that a card is never read as a photograph of a survey sheet.
+    var rec = p.rec
+      ? '<br><span class="record">the archive’s record of this citation, ' +
+        'not a page of the survey itself</span>' : '';
+    // A caveat that belongs to this leaf rather than to the work: a plate
+    // numbered differently from the table, a mark the scan will not resolve.
+    // It is not an affirmation either, so it does not take the accent.
+    var note = p.note ? '<br><span class="note">' + p.note + '</span>' : '';
+    return '<figure class="scan"><button type="button" aria-label="Enlarge">' +
+           '<img src="scans/' + p.f + '" alt="' + SRC[k].s + '"></button>' +
+           '<figcaption><em>' + SRC[k].s + '</em> <span class="plate">' + p.label + '</span><br>' +
+           '<span class="read">' + p.read + '</span>' + rec + note + part + '</figcaption></figure>';
+  }
+  function showFor(keys) {
+    var key = keys.join('|');
+    if (key === shown) return;
+    shown = key;
+    // Three states, and they are not the same thing. A line the table never
+    // reaches is not a line whose source has no page on file.
+    if (!keys.length) {
+      scansEl.innerHTML = '<div class="scanmiss"><strong>Not in the citation table</strong>' +
+        'No source is claimed for this line, so there is no page to open. The table does not ' +
+        'call it an artistic line either &mdash; it simply does not reach it.</div>';
+      return;
+    }
+    var have = keys.filter(function (k) { return LEAF[k]; }),
+        lack = keys.filter(function (k) { return !LEAF[k]; });
+    if (!have.length) {
+      scansEl.innerHTML = '<div class="scanmiss"><strong>No page on file</strong>' +
+        lack.map(function (k) { return SRC[k].s + ', p.\u2009' + SRC[k].p; }).join('<br>') +
+        '<br><br>The chart cites it; the page has not been supplied.</div>';
+      return;
+    }
+    var out = [];
+    have.forEach(function (k) { LEAF[k].forEach(function (p) { out.push(figure(k, p)); }); });
+    if (lack.length) {
+      out.push('<div class="scanmiss" style="flex:0 0 150px"><strong>Also cited, no page</strong>' +
+        lack.map(function (k) { return SRC[k].s + ', p.\u2009' + SRC[k].p; }).join('<br>') + '</div>');
+    }
+    scansEl.innerHTML = out.join('');
+    [].forEach.call(scansEl.querySelectorAll('figure'), function (fig) {
+      fig.querySelector('button').addEventListener('click', function () {
+        open_(fig.querySelector('img').src, fig.querySelector('figcaption').innerHTML);
+      });
+    });
+  }
+  rows.forEach(function (tr) {
+    var n = +tr.dataset.n;
+    tr.addEventListener('mouseenter', function () { showFor(ROWSRC[n] || []); });
+    tr.addEventListener('focus', function () { showFor(ROWSRC[n] || []); });
+  });
+  [].forEach.call(document.querySelectorAll('table.extra tr'), function (tr) {
+    tr.addEventListener('click', function () {
+      var e = EXTRA[+tr.dataset.x];
+      open_('scans/' + e.f, '<em>' + e.title + '</em> ' + e.p + '<br>' + e.read);
+    });
+  });
+  rows.forEach(function (tr) {
+    function go() {
+      var n = +tr.dataset.n;
+      if (WT[n]) { a.currentTime = WT[n].t; a.play().catch(function () {}); }
+    }
+    tr.addEventListener('click', go);
+    tr.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
+    });
+  });
+
+  lb.addEventListener('click', function (e) { if (e.target !== lbimg) lb.hidden = true; });
+  document.getElementById('lbx').addEventListener('click', function () { lb.hidden = true; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.hidden = true; });
+})();
+</script>
+</body>
+</html>
