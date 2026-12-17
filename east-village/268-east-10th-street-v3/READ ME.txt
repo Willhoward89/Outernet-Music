@@ -1,0 +1,239 @@
+268 EAST 10TH STREET V3 — THE 10TH STREET BATHS — GITHUB UPLOAD
+===============================================================
+
+    This pack goes up in three drags, not one. Whole, it is 49.8 MB,
+    which the browser uploader would not carry. Each drag below is a
+    folder of its own, and every one of them is named
+
+    268-east-10th-street-v3
+
+    because that name is what becomes the folder in the repository. Open
+
+    east-village/   (beside 311-east-11th-street-mineral-water-factory)
+
+    and drag SEGMENT 1’s 268-east-10th-street-v3 into it. Then come back
+    to the same east-village/ page and drag SEGMENT 2’s, and so on.
+    GitHub adds each one to the folder the first drag made; nothing is
+    overwritten, because no file is in two segments.
+
+It lands at
+willhoward89.github.io/Outernet-Music/east-village/268-east-10th-street-v3/
+
+    Nothing inside the page names its own folder — not one absolute path
+    and not one outside link — so it works wherever it sits.
+
+THE FOLDER IS NAMED FOR THE BUILDING, AND THEN V3
+    Every other folder here is an address and then a song title. This
+    one is the address and a version, for two reasons. It carries four
+    songs, so naming it after one of them would go stale the moment you
+    opened it — the songs are named inside the page, on the picker. And
+    the address alone is already taken:
+    east-village/268-east-10th-street is the earlier page for this same
+    building, which this one neither replaces nor touches. Two pages,
+    one address, both live.
+
+THE THREE DRAGS, IN ORDER
+
+    SEGMENT 1 of 3 — 10.6 MB, 30 files
+        index.html                      the page, 248 KB
+        .nojekyll                       hidden, and Finder will not show it
+        scans/                          28 pages, shared by all 4 songs
+
+    SEGMENT 2 of 3 — 19.8 MB, 4 files
+        assets/media/temple-take1.mp3   Temple of Sweat, take 1
+        assets/media/temple-take2.mp3   Temple of Sweat, take 2
+        assets/media/jello-take1.mp3    Blissful State of Jell-O, take 1
+        assets/media/jello-take2.mp3    Blissful State of Jell-O, take 2
+
+    SEGMENT 3 of 3 — 19.3 MB, 4 files
+        assets/media/pocket-take1.mp3   Disappearing Pocket, take 1
+        assets/media/pocket-take2.mp3   Disappearing Pocket, take 2
+        assets/media/flex-take1.mp3     Steam Flex, take 1
+        assets/media/flex-take2.mp3     Steam Flex, take 2
+
+    38 files and 49.8 MB in all, split along songs rather than at some
+    byte, so each drag is a thing you can name. The largest single file
+    is a recording at 5.3 MB, well under GitHub’s 25 MB a file, and no
+    segment comes near the 100 files one drag allows.
+
+    ORDER MATTERS ONLY FOR THE FIRST. Segment 1 carries index.html and
+    the scans, so the page is up and readable the moment it lands — the
+    recordings simply will not play yet. After that the segments can go
+    in any order, and the page gains each song’s takes as they arrive.
+
+    Segment 1 also contains a hidden .nojekyll, which Finder will not
+    show. Dragging the folder takes it along. Without that file GitHub
+    Pages would try to run the site through Jekyll and the scans folder
+    would not publish.
+
+FOUR SONGS, ONE BUILDING
+    The page opens on a song picker above the transport bar. Switching
+    song replaces everything the citation table decides — the rows, the
+    quotes, the sources, the gap list, the appendix, the takes, the
+    heading and the browser tab. What it does not replace is the
+    building: one pool of 28 scans, one panel. A page one song cites and
+    another does not turns up in that other song’s appendix rather than
+    being filed twice.
+
+    TEMPLE OF SWEAT
+        48 lines, 436 words, 48 carrying a source, 0 bare.
+        0 of those lines are a chorus sung a second time.
+        13 works cited, 13 with a page on file (19 pages).
+        48 of the 48 rows open a page. 9 pages in its appendix.
+        Every work it cites has a page on file.
+
+    BLISSFUL STATE OF JELL-O
+        50 lines, 440 words, 50 carrying a source, 0 bare.
+        4 of those lines are a chorus sung a second time.
+        12 works cited, 12 with a page on file (17 pages).
+        50 of the 50 rows open a page. 11 pages in its appendix.
+        Every work it cites has a page on file.
+
+    DISAPPEARING POCKET
+        40 lines, 339 words, 40 carrying a source, 0 bare.
+        4 of those lines are a chorus sung a second time.
+        10 works cited, 10 with a page on file (14 pages).
+        40 of the 40 rows open a page. 14 pages in its appendix.
+        Every work it cites has a page on file.
+
+    STEAM FLEX
+        52 lines, 432 words, 52 carrying a source, 0 bare.
+        6 of those lines are a chorus sung a second time.
+        11 works cited, 11 with a page on file (16 pages).
+        52 of the 52 rows open a page. 12 pages in its appendix.
+        Every work it cites has a page on file.
+
+THE ALIGNMENTS
+    Temple of Sweat                take 1  3:21   loss 0.949  436/436 words
+    Temple of Sweat                take 2  3:23   loss 0.936  436/436 words
+    Blissful State of Jell-O       take 1  3:35   loss 1.040  440/440 words
+    Blissful State of Jell-O       take 2  3:42   loss 1.060  440/440 words
+    Disappearing Pocket            take 1  3:48   loss 1.400  339/339 words
+    Disappearing Pocket            take 2  3:35   loss 1.266  339/339 words
+    Steam Flex                     take 1  3:23   loss 1.344  432/432 words
+    Steam Flex                     take 2  3:14   loss 1.311  432/432 words
+
+    No word is out of order in any of the aligned takes, and every token
+    matched its lyric sheet exactly. Lower loss is a closer fit. Every
+    song here has a chorus, which is the thing that makes a song hard to
+    align, because the aligner has to decide which singing each repeated
+    line belongs to; for scale, Judson had no chorus at all and scored
+    0.609.
+
+    The check that matters is not the loss but whether each singing of
+    the chorus landed where it belongs rather than collapsing onto the
+    first. They did, on every aligned take, and measurably: within a
+    take, every line of the chorus is held the same distance from its
+    own repeat, and the widest disagreement anywhere on this page is
+    half a second. Steam Clouds is the hard case, because its hook is
+    sung three times rather than twice; both of its takes hold both gaps
+    steady.
+
+    A second check catches what the loss cannot: a line the singer left
+    out. The aligner is never allowed to refuse one, so it crushes a
+    missing line into the seam between its neighbours, a few words
+    inside a fraction of a second. The slowest line anyone actually
+    sings across these takes runs at 0.15 s a word, far above the floor
+    that marks a dropped line, so no take on this page skips anything.
+    The three fastest were listened to rather than trusted to the
+    arithmetic.
+
+WHERE THE RAIL IS DARK AT EITHER END
+    Every take opens and closes on music the lyric sheet does not carry,
+    so the rail has nothing to light there. Seconds before the first
+    word and after the last, take by take:
+
+        Temple of Sweat
+            take 1    11.7 s in,    9.2 s out
+            take 2     5.1 s in,   18.1 s out
+        Blissful State of Jell-O
+            take 1     2.7 s in,    5.8 s out
+            take 2     5.0 s in,    9.7 s out
+        Disappearing Pocket
+            take 1    19.3 s in,   28.2 s out
+            take 2    16.1 s in,   39.9 s out
+        Steam Flex
+            take 1     1.7 s in,    0.8 s out
+            take 2     2.8 s in,    1.9 s out
+
+    Every tail was listened to rather than assumed: they are music, not
+    words the aligner lost, which is why the align script’s SHORT flag
+    on the longest of them is a false alarm each time. The longest by
+    far is Schvitz on Tenth take 1, which runs 28 seconds of band after
+    its last word.
+
+    The openings are measured, not judged. What can be said of them is
+    that no line of the lyric sheet is sung there: the aligner places no
+    word of it before the figures above, and the other take of the same
+    song agrees about where the first line falls. Whether a given
+    opening is purely instrumental or carries something ad-libbed that
+    never reached the sheet is not a question this pack settles.
+
+I READ EVERY PAGE BEFORE FILING IT
+    None of the scans had a text layer, so this was done by eye, at the
+    lot. On the survey sheets that meant finding 268 East 10th each time
+    rather than trusting a highlight: the even numbers are the SOUTH
+    side of East 10th, which is block 437, and the lot sits between 266
+    and 270.
+
+    The 1955 Manhattan Land Book is the clearest: lot 15 is lettered
+    BATHS, with 4B above it and a 2 below for the extension — every
+    element the table quotes. The 1916 Bromley marks the same lot 4B.
+    The 1930 prints its frontage numbers differently, so 268 can be
+    placed there only to within one lot; both candidates are four-storey
+    brick, so the quote holds either way, and the caption says so.
+
+THINGS THE PAGE DOES NOT PRETEND ABOUT
+    Three leaves are not pages of the work they are filed under, and
+    each says so in its caption rather than being passed off: the 1853
+    Perris sheet arrived upside down and was turned the right way up;
+    the 2023 Secret New York entry runs onto a page that prints no
+    number, so it is filed as a continuation rather than given one; and
+    City Secrets and Places to Find Peace and Quiet are each cited at
+    the page where their entry starts, while several of their quotes are
+    printed on the page after, which the captions state.
+
+    The three yellow rings on the 1916 Bromley sheet are on block 404,
+    between Avenue A and Avenue B, around a BATH HO. on East 11th
+    Street, an R.C. school and a library. None of them is 268 East 10th,
+    which is two blocks west and unmarked. The lot was filed from the
+    frontage numbers, not from the marks.
+
+    TWO LEAVES THIS PAGE ADDED, AND WHAT EACH IS WORTH. The Oasis Map
+    card reading “Was built in 1900.” is the archive’s record of that
+    citation, not a page of a survey, and its caption says so in those
+    words. It also notes that the Oasis card filed here before was the
+    one for 311 East 11th Street, which reads 2008 and is a different
+    building; the two cards look alike and are easy to mistake.
+
+    The 1867 Dripps plan is the honest failure of the set. The sheet
+    does cover the lot — East 10th between First Avenue and Avenue A,
+    identifiable without a single street number because Tompkins Square
+    lies across Avenue A and the square’s north edge is East 10th itself
+    — but Dripps prints no frontage numbers and the scan does not
+    resolve single lots. So 268 can be placed only to within the block,
+    and the caption says that rather than implying the lot was found. At
+    block level the south-side frontage carries building hatching along
+    most of its length, which neither confirms nor contradicts the
+    table’s reading of no structure at this address. If that line
+    matters to you, the survey entry behind it is worth a second look.
+
+PLATE NUMBERS THE TABLES HAVE WRONG
+    Three of the survey sheets are headed with a different number from
+    the one the citation tables give, because the tables record a
+    position in a PDF rather than the printed plate. The tables are left
+    as written and the correction sits in each leaf caption, so the
+    chart stays faithful to the table while the panel tells the truth
+    about the sheet:
+
+        1916 Atlas of the Borough of Manhattan   cited p. 40, is PLATE 29
+        1930 Land Book                          cited p. 39, is PLATE 29
+        1853 Perris Maps                        cited p. 48, IS plate 48
+        1955 Manhattan Land Book                cited p. 29, IS plate 29
+
+SOURCE LABELS
+    Every Source cell gives the work and the page together — "New York
+    in Stride (2020), p. 102" — and the two will not break apart across
+    a line. The author prefixes in the citation tables were dropped to
+    match the rest of the archive, which names a source as title and
+    year.
